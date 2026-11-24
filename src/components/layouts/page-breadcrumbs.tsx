@@ -4,48 +4,25 @@ import Link from "next/link";
 
 import {
   Breadcrumb,
-  BreadcrumbEllipsis,
   BreadcrumbItem,
   BreadcrumbLink,
   BreadcrumbList,
   BreadcrumbPage,
+  BreadcrumbEllipsis,
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
 
-import { z } from "zod";
 import { Button } from "../ui/button";
 import { Fragment } from "react";
-import { useSelectedLayoutSegments } from "next/navigation";
-import { roleSidebarMenus, SidebarMenuItem } from "./dashboard-sidebar-menus";
+import { roleSidebarMenus } from "./dashboard-sidebar-menus";
+import { useParams, usePathname } from "next/navigation";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuTrigger } from "../ui/dropdown-menu";
 
-const allSidebarMenuItems: SidebarMenuItem[] = Object.values(roleSidebarMenus).flatMap((groups) => groups.flatMap((group) => group.items));
-
-const segmentTitles = Object.fromEntries(
-  allSidebarMenuItems.map((item) => {
-    const lastURLPath = item.url.split("/").at(-1);
-    return [lastURLPath, item.title];
-  }),
-);
-
-const segmentLabels = { ...segmentTitles, tambah: "Tambah Data", edit: "Edit Data", kelola: "Kelola Data", detail: "Detail" };
-
-function isNotUUIDSegment(segment: string) {
-  return !z.uuid().safeParse(segment).success;
-}
-
-function removeDynamicUUIDSegment(segments: string[]) {
-  return segments.filter((segment) => isNotUUIDSegment(segment));
-}
-
 export function PageBreadcrumbs() {
-  const rawSegments = useSelectedLayoutSegments();
-  const segments = removeDynamicUUIDSegment(rawSegments);
+  const params = useParams();
+  const pathname = usePathname();
 
-  const breadcrumbItems = segments.map((segment, index) => ({
-    url: `/${segments.slice(0, index + 1).join("/")}`,
-    title: segmentLabels[segment] as string,
-  }));
+  const breadcrumbItems = buildBreadcrumbs(pathname, params);
 
   const currentPage = breadcrumbItems.at(-1);
   const collapsedBreadcrumbItems = breadcrumbItems.slice(0, -1);
@@ -104,4 +81,76 @@ export function PageBreadcrumbs() {
       </Breadcrumb>
     </>
   );
+}
+
+export type BreadcrumbItemData = {
+  url: string;
+  title: string;
+};
+
+type RouteParams = Record<string, string | string[] | undefined>;
+
+function extractSidebarLabelEntries(menus: typeof roleSidebarMenus): Array<readonly [string, string]> {
+  const menuGroupsList = Object.values(menus);
+  const allGroups = menuGroupsList.flat();
+  const allMenuItems = allGroups.flatMap((group) => group.items);
+
+  return allMenuItems.map((item) => [item.url, item.title] as const);
+}
+
+const sidebarLabelEntries = extractSidebarLabelEntries(roleSidebarMenus);
+const sidebarLabels = new Map<string, string>(sidebarLabelEntries);
+
+function humanizeSegment(segment: string): string {
+  const words = segment.split("-").filter(Boolean);
+  const capitalizedWords = words.map((word) => word.charAt(0).toUpperCase() + word.slice(1));
+  return capitalizedWords.join(" ");
+}
+
+function decodeSegment(segment: string): string {
+  try {
+    return decodeURIComponent(segment);
+  } catch {
+    return segment;
+  }
+}
+
+function collectDynamicParamValues(params: RouteParams): Set<string> {
+  const rawValues = Object.values(params);
+
+  const flattenedValues = rawValues.flatMap((value) => {
+    if (Array.isArray(value)) return value;
+    if (value) return [value];
+    return [];
+  });
+
+  const decodedValues = flattenedValues.map(decodeSegment);
+
+  return new Set(decodedValues);
+}
+
+export function buildBreadcrumbs(pathname: string, params: RouteParams): BreadcrumbItemData[] {
+  const pathSegments = pathname.split("/").filter(Boolean);
+  const dynamicParamValues = collectDynamicParamValues(params);
+
+  const breadcrumbs: BreadcrumbItemData[] = pathSegments.flatMap((segment, index) => {
+    const decodedSegment = decodeSegment(segment);
+    const isDynamicSegment = dynamicParamValues.has(decodedSegment);
+
+    if (isDynamicSegment) return [];
+
+    const prefixSegments = pathSegments.slice(0, index + 1);
+    const breadcrumbUrl = `/${prefixSegments.join("/")}`;
+    const matchedSidebarTitle = sidebarLabels.get(breadcrumbUrl);
+    const breadcrumbTitle = matchedSidebarTitle ?? humanizeSegment(segment);
+
+    const breadcrumbItem: BreadcrumbItemData = {
+      url: breadcrumbUrl,
+      title: breadcrumbTitle,
+    };
+
+    return [breadcrumbItem];
+  });
+
+  return breadcrumbs;
 }
