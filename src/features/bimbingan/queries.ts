@@ -105,6 +105,8 @@ export async function getMahasiswaWithBimbinganList(mahasiswaId: string) {
             tanggal: true,
             catatan: true,
             filePath: true,
+            fileSize: true,
+            fileName: true,
             status: true,
           },
         },
