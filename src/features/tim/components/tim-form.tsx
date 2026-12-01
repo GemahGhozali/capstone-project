@@ -88,7 +88,7 @@ function TimFormFields({ teamData }: TimFormProps) {
 
         <Field orientation="horizontal">
           <Button type="submit" size="lg" disabled={mutation.isPending} className="w-full">
-            {mutation.isPending ? "Memproses" : isEditMode ? "Update Tim Capstone Project" : "Buat Tim Project"}
+            {mutation.isPending ? "Memproses" : isEditMode ? "Update Tim Capstone Project" : "Buat Tim Capstone Project"}
             {mutation.isPending && <Spinner data-icon="inline-start" />}
           </Button>
         </Field>
