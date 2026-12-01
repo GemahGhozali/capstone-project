@@ -79,11 +79,6 @@ export function dosenTableColumns({ data, onDelete }: DosenTableActions) {
 
         return (
           <div className="space-x-3">
-            <Link href={`/kaprodi/daftar-dosen/${dosen.id}/detail`}>
-              <Button variant="outline" size="icon-sm">
-                <IconEye stroke={1.75} />
-              </Button>
-            </Link>
             <Link href={`/kaprodi/daftar-dosen/${dosen.id}/edit`}>
               <Button variant="outline" size="icon-sm">
                 <IconEdit stroke={1.75} />
