@@ -1,9 +1,23 @@
+import {
+  IconBook,
+  IconUsers,
+  IconAward,
+  IconBook2,
+  IconMessage,
+  IconBuildings,
+  IconUserCircle,
+  IconLayoutGrid,
+  IconClipboardText,
+  IconFileDescription,
+  IconDeviceAnalytics,
+  IconUserSquareRounded,
+} from "@tabler/icons-react";
+
 import { Role } from "@/types";
-import { IconLayoutGrid, IconUsers, IconClipboardText, IconBook, IconFileDescription } from "@tabler/icons-react";
 
 export type SidebarMenuItem = {
-  title: string;
   url: string;
+  title: string;
   icon: React.JSX.Element;
 };
 
@@ -27,18 +41,23 @@ const mahasiswaSidebarMenus: SidebarMenuGroup[] = [
       },
       {
         title: "Upload Proposal",
-        url: "/mahasiswa/proposal",
+        url: "/mahasiswa/upload-proposal",
         icon: <IconClipboardText />,
       },
       {
         title: "Upload Resume",
-        url: "/mahasiswa/resume",
+        url: "/mahasiswa/upload-resume",
         icon: <IconFileDescription />,
       },
       {
-        title: "Jadwal Bimbingan",
-        url: "/mahasiswa/jadwal-bimbingan",
+        title: "Catatan Bimbingan",
+        url: "/mahasiswa/catatan-bimbingan",
         icon: <IconBook />,
+      },
+      {
+        title: "Pengisian Kuesioner",
+        url: "/mahasiswa/pengisian-kuesioner",
+        icon: <IconMessage />,
       },
     ],
   },
@@ -75,8 +94,8 @@ const dosenPembimbingSidebarMenus: SidebarMenuGroup[] = [
         icon: <IconFileDescription />,
       },
       {
-        title: "Jadwal Bimbingan",
-        url: "/dosen-pembimbing/jadwal-bimbingan",
+        title: "Bimbingan Mahasiswa",
+        url: "/dosen-pembimbing/bimbingan-mahasiswa",
         icon: <IconBook />,
       },
     ],
@@ -85,6 +104,7 @@ const dosenPembimbingSidebarMenus: SidebarMenuGroup[] = [
 
 const kaprodiSidebarMenus: SidebarMenuGroup[] = [
   {
+    label: "MENU UTAMA",
     items: [
       {
         title: "Dashboard",
@@ -92,14 +112,69 @@ const kaprodiSidebarMenus: SidebarMenuGroup[] = [
         icon: <IconLayoutGrid />,
       },
       {
-        title: "Daftar Dosen",
-        url: "/kaprodi/daftar-dosen",
-        icon: <IconLayoutGrid />,
+        title: "Monitoring Capstone",
+        url: "/kaprodi/monitoring",
+        icon: <IconDeviceAnalytics />,
       },
+      {
+        title: "Monitoring Bimbingan",
+        url: "/kaprodi/monitoring-bimbingan",
+        icon: <IconBook />,
+      },
+      {
+        title: "Penilaian Mahasiswa",
+        url: "/kaprodi/penilaian-mahasiswa",
+        icon: <IconAward />,
+      },
+    ],
+  },
+  {
+    label: "CAPSTONE PROJECT",
+    items: [
+      {
+        title: "Daftar Tim",
+        url: "/kaprodi/daftar-tim",
+        icon: <IconUsers />,
+      },
+      {
+        title: "Daftar Proposal",
+        url: "/kaprodi/daftar-proposal",
+        icon: <IconClipboardText />,
+      },
+      {
+        title: "Daftar Resume",
+        url: "/kaprodi/daftar-resume",
+        icon: <IconFileDescription />,
+      },
+    ],
+  },
+  {
+    label: "DATA MASTER",
+    items: [
       {
         title: "Daftar Mahasiswa",
         url: "/kaprodi/daftar-mahasiswa",
-        icon: <IconLayoutGrid />,
+        icon: <IconUserCircle />,
+      },
+      {
+        title: "Daftar Dosen",
+        url: "/kaprodi/daftar-dosen",
+        icon: <IconUserSquareRounded />,
+      },
+      {
+        title: "Daftar Kelas",
+        url: "/kaprodi/daftar-kelas",
+        icon: <IconBook2 />,
+      },
+      {
+        title: "Daftar Program Studi",
+        url: "/kaprodi/daftar-program-studi",
+        icon: <IconBuildings />,
+      },
+      {
+        title: "Daftar Kuesioner",
+        url: "/kaprodi/daftar-kuesioner",
+        icon: <IconMessage />,
       },
     ],
   },
