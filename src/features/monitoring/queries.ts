@@ -9,7 +9,7 @@ export async function getDosenCapstoneProjectDashboardOverview() {
   await requireRole("Dosen Capstone Project");
 
   try {
-    const [proposalGroups, totalProposal, totalTim, proposalTerbaru] = await prisma.$transaction([
+    const [proposalGroups, totalProposal, totalTim, proposalTerbaru] = await Promise.all([
       prisma.proposal.groupBy({
         by: ["status"],
         orderBy: { status: "asc" },
@@ -49,7 +49,7 @@ export async function getDosenCapstoneProjectDashboardOverview() {
     };
 
     for (const proposal of proposalGroups) {
-      proposalTotalByStatus[proposal.status] = proposal._count._all;
+      proposalTotalByStatus[proposal.status] = proposal?._count?._all ?? 0;
     }
 
     return {
@@ -79,7 +79,7 @@ export async function getDosenPembimbingDashboardOverview() {
   const { userId: dosenId } = await requireRole("Dosen Pembimbing");
 
   try {
-    const [bimbinganMenunggu, resumeTerbaru, totalMahasiswaDisetujui, totalResumeMenunggu] = await prisma.$transaction([
+    const [bimbinganMenunggu, resumeTerbaru, totalMahasiswaDisetujui, totalResumeMenunggu] = await Promise.all([
       prisma.bimbingan.findMany({
         where: { dosenId, status: "Menunggu" },
         orderBy: { tanggal: "desc" },
