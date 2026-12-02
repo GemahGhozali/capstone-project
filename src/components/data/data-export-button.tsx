@@ -1,6 +1,6 @@
-import { buttonVariants } from "@/components/ui/button";
-import { IconDownload } from "@tabler/icons-react";
 import { cn } from "cn";
+import { IconDownload } from "@tabler/icons-react";
+import { buttonVariants } from "@/components/ui/button";
 
 interface DataExportButtonProps {
   href: string;
@@ -11,8 +11,8 @@ interface DataExportButtonProps {
 export function DataExportButton({ href, label = "Export Excel", className }: DataExportButtonProps) {
   return (
     <a href={href} className={cn(buttonVariants({ variant: "outline" }), className)}>
-      <IconDownload data-icon="inline-start" />
       <span>{label}</span>
+      <IconDownload data-icon="inline-end" />
     </a>
   );
 }

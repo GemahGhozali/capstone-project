@@ -9,7 +9,7 @@ export default function ImportPenilaianMahasiswaPage() {
           <h1 className="font-semibold text-lg">Import Penilaian Mahasiswa</h1>
           <p className="text-muted-foreground text-sm">Import nilai Capstone Project mahasiswa melalui file Excel.</p>
         </div>
-        <DataExportButton href="/api/export/import-penilaian-template" label="Download Template" />
+        <DataExportButton href="/api/import/penilaian-template" label="Download Template" />
       </header>
       <ImportPenilaianForm />
     </div>
