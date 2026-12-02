@@ -64,7 +64,7 @@ export async function GET() {
     const kelasSheet = buildExcelSheetData({ columns: kelasColumns, rows: sortedKelas });
 
     return await buildExcelWorkbookResponse({
-      fileName: "template-import-mahasiswa.xlsx",
+      fileName: "import-mahasiswa-template.xlsx",
       sheets: [
         { sheetName: "Import Mahasiswa", ...templateSheet },
         { sheetName: "Daftar Kelas", ...kelasSheet },

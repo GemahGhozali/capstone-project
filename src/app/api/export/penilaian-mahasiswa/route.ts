@@ -52,7 +52,7 @@ export async function GET() {
     const mahasiswaSheet = buildExcelSheetData({ columns: mahasiswaColumns, rows: mahasiswaRows });
 
     return await buildExcelWorkbookResponse({
-      fileName: "template-import-penilaian.xlsx",
+      fileName: "penilaian-mahasiswa.xlsx",
       sheets: [{ sheetName: "Daftar Mahasiswa", ...mahasiswaSheet }],
     });
   } catch (error) {
