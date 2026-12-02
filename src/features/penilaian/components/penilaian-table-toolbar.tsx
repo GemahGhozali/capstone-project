@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { IconDownload } from "@tabler/icons-react";
 import { DataSearchBar } from "@/components/data/data-search-bar";
+import { DataExportButton } from "@/components/data/data-export-button";
 import { DataTableFeatures } from "@/components/data/features";
 import { ReactTable, RowData } from "@tanstack/react-table";
 import { DataColumnVisibility } from "@/components/data/data-column-visibility";
@@ -24,13 +25,16 @@ export function PenilaianTableToolbar<TData extends RowData>({ table }: Penilaia
   return (
     <div className="flex gap-3 max-lg:flex-col">
       <DataSearchBar table={table} placeholder="Cari NIM atau nama mahasiswa disini..." className="lg:max-w-80" />
-      <DataColumnVisibility table={table} labels={columnLabels} />
-      <Link href="/kaprodi/penilaian-mahasiswa/import" className="lg:ml-auto">
-        <Button variant="outline" className="max-lg:w-full">
-          Import Nilai
-          <IconDownload data-icon="inline-end" />
-        </Button>
-      </Link>
+      <div className="flex flex-1 gap-3 max-lg:*:flex-1 max-sm:*:flex-auto max-sm:flex-col ">
+        <DataColumnVisibility table={table} labels={columnLabels} />
+        <Link href="/kaprodi/penilaian-mahasiswa/import" className="lg:ml-auto">
+          <Button variant="outline" className="max-lg:w-full">
+            Import Nilai
+            <IconDownload data-icon="inline-end" />
+          </Button>
+        </Link>
+        <DataExportButton href="/api/export/penilaian-mahasiswa" label="Export Nilai" />
+      </div>
     </div>
   );
 }
