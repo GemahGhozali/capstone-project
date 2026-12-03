@@ -262,22 +262,58 @@ export async function bulkUpdateStatusMahasiswa(ids: string[], status: StatusMah
     return { success: false, message: "Data tidak valid!", errors: formatZodError(parsed.error) };
   }
 
-  const { ids: validIds, status: validStatus } = parsed.data;
+  const { ids: validIds, status: selectedStatus } = parsed.data;
 
   try {
     await userIsValidAndHasRole("Kaprodi");
 
-    const isActive = validStatus === "Aktif" || validStatus === "Tuntas";
+    const isActive = selectedStatus === "Aktif" || selectedStatus === "Tuntas";
 
-    const [updatedUsers] = await prisma.$transaction([
+    // Ambil kelas yang terpengaruh dari mahasiswa yang dipilih
+    const selectedMahasiswa = await prisma.mahasiswa.findMany({
+      where: { id: { in: validIds } },
+      select: { kelasId: true },
+    });
+
+    const kelasIds = [...new Set(selectedMahasiswa.map((m) => m.kelasId))];
+
+    await prisma.$transaction(async (transaction) => {
       // Update status keaktifan akun
-      prisma.user.updateMany({ where: { id: { in: validIds }, mahasiswa: { isNot: null } }, data: { isActive } }),
+      await transaction.user.updateMany({
+        where: { id: { in: validIds }, mahasiswa: { isNot: null } },
+        data: { isActive },
+      });
 
       // Update status mahasiswa
-      prisma.mahasiswa.updateMany({ where: { id: { in: validIds } }, data: { status: validStatus } }),
-    ]);
+      await transaction.mahasiswa.updateMany({
+        where: { id: { in: validIds } },
+        data: { status: selectedStatus },
+      });
 
-    return { success: true, message: `${updatedUsers.count} mahasiswa berhasil diubah statusnya!` };
+      // Validasi 1 : Jika diubah ke Arsip, cek tiap kelas apakah semua mahasiswanya sekarang Arsip
+      if (selectedStatus === "Arsip") {
+        for (const kelasId of kelasIds) {
+          const totalMahasiswaNonArsip = await transaction.mahasiswa.count({ where: { kelasId, status: { not: "Arsip" } } });
+
+          if (totalMahasiswaNonArsip === 0) {
+            await transaction.kelas.update({ where: { id: kelasId }, data: { status: "Arsip" } });
+          }
+        }
+      }
+
+      // Validasi 2 : Jika diubah ke Non-Arsip, cek tiap kelas apakah ada minimal satu mahasiswa non-arsip
+      if (selectedStatus !== "Arsip") {
+        for (const kelasId of kelasIds) {
+          const totalMahasiswaNonArsip = await transaction.mahasiswa.count({ where: { kelasId, status: { not: "Arsip" } } });
+
+          if (totalMahasiswaNonArsip > 0) {
+            await transaction.kelas.update({ where: { id: kelasId }, data: { status: "Aktif" } });
+          }
+        }
+      }
+    });
+
+    return { success: true, message: `${validIds.length} mahasiswa berhasil diubah statusnya!` };
   } catch (error) {
     console.log("❌ Bulk Update Status Mahasiswa Error :", error);
     return { success: false, message: "Terjadi kesalahan pada server!" };
