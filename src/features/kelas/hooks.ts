@@ -21,8 +21,7 @@ export function useKelasForm({ kelas }: UseKelasForm) {
   const form = useForm<KelasInput>({
     resolver: zodResolver(KelasSchema),
     defaultValues: {
-      nama: kelas?.nama ?? "",
-      kode: kelas?.kode ?? "",
+      nama: kelas?.nama ?? "Kelas ",
       angkatan: kelas?.angkatan ?? new Date().getFullYear(),
     },
   });
@@ -39,8 +38,6 @@ export function useKelasForm({ kelas }: UseKelasForm) {
     },
 
     onError: (response: ActionResponse) => {
-      toast.add({ type: "error", description: response.message });
-
       if (response.errors) {
         Object.entries(response.errors).forEach(([field, message]) => {
           form.setError(field as keyof KelasInput, { type: "server", message });

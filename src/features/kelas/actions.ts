@@ -3,6 +3,7 @@
 import { prisma } from "@/libs/prisma";
 import { formatZodError } from "@/utils/format-zod-error";
 import { ActionResponse } from "@/types";
+import { generateClassCode } from "./utils";
 import { userIsValidAndHasRole } from "@/libs/dal";
 import { KelasInput, KelasSchema } from "./schemas";
 
@@ -13,7 +14,7 @@ export async function createKelas(data: KelasInput): Promise<ActionResponse> {
     return { success: false, message: "Data tidak valid!", errors: formatZodError(parsed.error) };
   }
 
-  const { nama, kode, angkatan } = parsed.data;
+  const { nama, angkatan } = parsed.data;
 
   try {
     await userIsValidAndHasRole("Kaprodi");
@@ -28,15 +29,7 @@ export async function createKelas(data: KelasInput): Promise<ActionResponse> {
       };
     }
 
-    const classCodeAlreadyExist = await prisma.kelas.findUnique({ where: { kode } });
-
-    if (classCodeAlreadyExist) {
-      return {
-        success: false,
-        message: "Gagal menambah kelas!",
-        errors: { kode: "Kode kelas sudah digunakan! Silahkan gunakan kombinasi lain." },
-      };
-    }
+    const kode = generateClassCode(nama, angkatan);
 
     await prisma.kelas.create({ data: { nama, kode, angkatan } });
 
@@ -54,7 +47,7 @@ export async function updateKelas(id: string, data: KelasInput): Promise<ActionR
     return { success: false, message: "Data tidak valid!", errors: formatZodError(parsed.error) };
   }
 
-  const { nama, kode, angkatan } = parsed.data;
+  const { nama, angkatan } = parsed.data;
 
   try {
     await userIsValidAndHasRole("Kaprodi");
@@ -75,15 +68,7 @@ export async function updateKelas(id: string, data: KelasInput): Promise<ActionR
       };
     }
 
-    const classCodeAlreadyExist = await prisma.kelas.findUnique({ where: { kode, NOT: { id } } });
-
-    if (classCodeAlreadyExist) {
-      return {
-        success: false,
-        message: "Gagal memperbaharui kelas!",
-        errors: { kode: "Kode kelas sudah digunakan! Silahkan gunakan kombinasi lain." },
-      };
-    }
+    const kode = generateClassCode(nama, angkatan);
 
     await prisma.kelas.update({ where: { id }, data: { nama, kode, angkatan } });
 

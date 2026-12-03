@@ -19,7 +19,7 @@ interface KelasFormDialogProps {
 export function KelasFormDialog({ kelas, open, onOpenChange }: KelasFormDialogProps) {
   const {
     form: { control, handleSubmit, reset },
-    mutation: { mutateAsync, isPending },
+    mutation: { mutate, isPending },
   } = useKelasForm({ kelas });
 
   const isEditMode = Boolean(kelas);
@@ -27,21 +27,13 @@ export function KelasFormDialog({ kelas, open, onOpenChange }: KelasFormDialogPr
   useEffect(() => {
     if (open) {
       reset({
-        nama: kelas?.nama ?? "",
-        kode: kelas?.kode ?? "",
+        nama: kelas?.nama ?? "Kelas ",
         angkatan: kelas?.angkatan ?? new Date().getFullYear(),
       });
     }
   }, [open, kelas, reset]);
 
-  const onSubmit = handleSubmit(async (data) => {
-    try {
-      await mutateAsync(data);
-      onOpenChange(false);
-    } catch {
-      // Error dihandle otomatis oleh useMutation
-    }
-  });
+  const onSubmit = handleSubmit((data) => mutate(data, { onSuccess: () => onOpenChange(false) }));
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -89,28 +81,6 @@ export function KelasFormDialog({ kelas, open, onOpenChange }: KelasFormDialogPr
                     id="angkatan"
                     aria-invalid={fieldState.invalid}
                     placeholder="Masukkan tahun angkatan disini..."
-                    autoComplete="off"
-                    disabled={isPending}
-                  />
-                  {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
-                </Field>
-              )}
-            />
-
-            <Controller
-              name="kode"
-              control={control}
-              render={({ field, fieldState }) => (
-                <Field data-invalid={fieldState.invalid}>
-                  <FieldLabel htmlFor="kode">
-                    Kode Kelas <span className="text-red-600">*</span>
-                  </FieldLabel>
-                  <Input
-                    {...field}
-                    type="text"
-                    id="kode"
-                    aria-invalid={fieldState.invalid}
-                    placeholder="Masukkan kode kelas disini..."
                     autoComplete="off"
                     disabled={isPending}
                   />
