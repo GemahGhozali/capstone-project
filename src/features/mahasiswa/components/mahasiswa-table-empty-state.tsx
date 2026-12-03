@@ -7,14 +7,15 @@ import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/
 
 interface MahasiswaTableEmptyStateProps<TData extends RowData> {
   table: ReactTable<DataTableFeatures, TData>;
+  isArchieveView: boolean;
 }
 
-export function MahasiswaTableEmptyState<TData extends RowData>({ table }: MahasiswaTableEmptyStateProps<TData>) {
+export function MahasiswaTableEmptyState<TData extends RowData>({ table, isArchieveView }: MahasiswaTableEmptyStateProps<TData>) {
   const searchQuery = (table.getColumn("search")?.getFilterValue() as string) ?? "";
 
   const totalRows = table.getPreFilteredRowModel().rows.length;
   const filteredRows = table.getFilteredRowModel().rows.length;
-  const isFilterResultEmpty = totalRows > 0 && filteredRows === 0;
+  const isFilterResultEmpty = (totalRows > 0 && filteredRows === 0) || searchQuery;
 
   return (
     <Empty>
@@ -22,14 +23,16 @@ export function MahasiswaTableEmptyState<TData extends RowData>({ table }: Mahas
         <EmptyMedia variant="icon">
           <IconFolderOpen />
         </EmptyMedia>
-        <EmptyTitle>{isFilterResultEmpty ? "Tidak Ada Data Mahasiswa" : "Mahasiswa Tidak Ditemukan"}</EmptyTitle>
+        <EmptyTitle>{isFilterResultEmpty ? "Mahasiswa Tidak Ditemukan" : "Tidak Ada Data Mahasiswa"}</EmptyTitle>
         <EmptyDescription>
           {searchQuery ? (
             <>
               Tidak ada mahasiswa dengan nama atau NIM <span className="font-medium">"{searchQuery}"</span>
             </>
           ) : isFilterResultEmpty ? (
-            <>Tidak ada mahasiswa yang cocok dengan filter yang dipilih</>
+            "Tidak ada mahasiswa yang cocok dengan filter yang dipilih"
+          ) : isArchieveView ? (
+            "Semua data mahasiswa yang diarsipkan akan ditampilkan disini"
           ) : (
             "Semua data mahasiswa akan ditampilkan disini"
           )}
