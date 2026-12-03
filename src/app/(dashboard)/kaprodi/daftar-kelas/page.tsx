@@ -2,7 +2,7 @@ import { KelasTable } from "@/features/kelas/components/kelas-table";
 import { getAllKelas } from "@/features/kelas/queries";
 
 export default async function DaftarKelasPage() {
-  const kelas = await getAllKelas();
+  const kelas = await getAllKelas({ status: ["Aktif"] });
 
   return (
     <div className="space-y-4">
