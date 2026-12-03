@@ -37,6 +37,9 @@ export function KelasTable({ data }: KelasTableProps) {
       <DataTable
         data={data}
         columns={columns}
+        getRowId={(kelas) => kelas.id}
+        enableRowSelection
+        initialState={{ columnVisibility: { search: false } }}
         renderToolbar={(table) => <KelasTableToolbar table={table} onTambah={handleTambah} />}
         renderEmptyState={(table) => <KelasTableEmptyState table={table} />}
       />

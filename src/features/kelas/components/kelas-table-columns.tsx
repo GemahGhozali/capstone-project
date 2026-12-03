@@ -1,9 +1,13 @@
 "use client";
 
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { IconEdit } from "@tabler/icons-react";
+import { StatusKelas } from "@/generated/prisma/enums";
 import { KelasOverview } from "../types";
+import { kelasStatusStyles } from "../utils";
 import { DataTableFeatures } from "@/components/data/features";
+import { ArchiveKelasButton } from "./archive-kelas-button";
 import { createColumnHelper } from "@tanstack/react-table";
 
 const columnHelper = createColumnHelper<DataTableFeatures, KelasOverview>();
@@ -29,6 +33,15 @@ export function kelasTableColumns({ onEdit }: KelasTableActions) {
 
     columnHelper.accessor("totalMahasiswa", {
       header: "Total Mahasiswa",
+      cell: ({ getValue }) => <span>{getValue()} Mahasiswa</span>,
+    }),
+
+    columnHelper.accessor("status", {
+      header: "Status",
+      cell: ({ getValue }) => {
+        const status = getValue() as StatusKelas;
+        return <Badge className={kelasStatusStyles[status]}>{status}</Badge>;
+      },
     }),
 
     columnHelper.display({
@@ -38,9 +51,12 @@ export function kelasTableColumns({ onEdit }: KelasTableActions) {
         const kelas = row.original;
 
         return (
-          <Button variant="outline" size="icon-sm" onClick={() => onEdit(kelas)}>
-            <IconEdit stroke={1.75} />
-          </Button>
+          <div className="space-x-3">
+            <Button variant="outline" size="icon-sm" onClick={() => onEdit(kelas)}>
+              <IconEdit />
+            </Button>
+            <ArchiveKelasButton id={kelas.id} status={kelas.status} />
+          </div>
         );
       },
     }),
