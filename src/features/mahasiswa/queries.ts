@@ -1,10 +1,18 @@
 import "server-only";
 
 import { prisma } from "@/libs/prisma";
+import { StatusMahasiswa } from "@/generated/prisma/enums";
 
-export async function getAllMahasiswa() {
+interface GetAllMahasiswaFilter {
+  status?: StatusMahasiswa[];
+}
+
+export async function getAllMahasiswa({ status }: GetAllMahasiswaFilter) {
   try {
     const allMahasiswa = await prisma.mahasiswa.findMany({
+      where: {
+        ...(status?.length && { AND: [{ status: { in: status } }] }),
+      },
       orderBy: { nim: "asc" },
       select: {
         nim: true,
