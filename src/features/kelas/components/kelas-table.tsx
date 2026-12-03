@@ -20,6 +20,7 @@ export function KelasTable({ data, isArchieveView = false }: KelasTableProps) {
   const columns = useMemo(
     () =>
       kelasTableColumns({
+        isArchieveView,
         onEdit: (kelas) => {
           setKelasToEdit(kelas);
           setIsDialogOpen(true);

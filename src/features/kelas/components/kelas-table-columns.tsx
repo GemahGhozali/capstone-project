@@ -15,9 +15,10 @@ const columnHelper = createColumnHelper<DataTableFeatures, KelasOverview>();
 
 export interface KelasTableActions {
   onEdit: (kelas: KelasOverview) => void;
+  isArchieveView: boolean;
 }
 
-export function kelasTableColumns({ onEdit }: KelasTableActions) {
+export function kelasTableColumns({ onEdit, isArchieveView }: KelasTableActions) {
   return columnHelper.columns([
     columnHelper.accessor((row) => `${row.nama} ${row.kode}`, {
       id: "search",
@@ -39,7 +40,7 @@ export function kelasTableColumns({ onEdit }: KelasTableActions) {
     }),
 
     columnHelper.accessor("totalMahasiswa", {
-      header: "Total Mahasiswa",
+      header: isArchieveView ? "Total Mahasiswa Arsip" : "Total Mahasiswa Aktif",
       cell: ({ getValue }) => <span>{getValue()} Mahasiswa</span>,
     }),
 
