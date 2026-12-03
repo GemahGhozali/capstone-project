@@ -3,9 +3,9 @@
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { IconEdit, IconEye } from "@tabler/icons-react";
 import { StatusKelas } from "@/generated/prisma/enums";
 import { KelasOverview } from "../types";
+import { IconEdit, IconEye } from "@tabler/icons-react";
 import { kelasStatusStyles } from "../utils";
 import { DataTableFeatures } from "@/components/data/features";
 import { ArchiveKelasButton } from "./archive-kelas-button";
@@ -40,7 +40,7 @@ export function kelasTableColumns({ onEdit, isArchieveView }: KelasTableActions)
     }),
 
     columnHelper.accessor("totalMahasiswa", {
-      header: isArchieveView ? "Total Mahasiswa Arsip" : "Total Mahasiswa Aktif",
+      header: isArchieveView ? "Total Mahasiswa Arsip" : "Total Mahasiswa",
       cell: ({ getValue }) => <span>{getValue()} Mahasiswa</span>,
     }),
 

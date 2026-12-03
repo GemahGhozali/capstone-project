@@ -10,7 +10,7 @@ export default async function DaftarMahasiswaArsipPage() {
         <h1 className="font-semibold text-lg">Daftar Mahasiswa Arsip</h1>
         <p className="text-muted-foreground text-sm">Semua data mahasiswa yang telah diarsipkan</p>
       </div>
-      <MahasiswaTable data={mahasiswa} isArchieveView={true} />
+      <MahasiswaTable data={mahasiswa} isArchieveView={true} hideActionButtons={true} />
     </div>
   );
 }
