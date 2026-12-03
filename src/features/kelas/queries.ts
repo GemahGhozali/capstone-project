@@ -1,9 +1,17 @@
 import "server-only";
 
 import { prisma } from "@/libs/prisma";
+import { StatusKelas } from "@/generated/prisma/enums";
 
-export async function getAllKelas() {
+interface GetAllKelasFilter {
+  status?: StatusKelas[];
+}
+
+export async function getAllKelas({ status }: GetAllKelasFilter = {}) {
   const classList = await prisma.kelas.findMany({
+    where: {
+      ...(status?.length && { AND: [{ status: { in: status } }] }),
+    },
     select: {
       id: true,
       nama: true,

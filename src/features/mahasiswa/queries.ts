@@ -7,7 +7,7 @@ interface GetAllMahasiswaFilter {
   status?: StatusMahasiswa[];
 }
 
-export async function getAllMahasiswa({ status }: GetAllMahasiswaFilter) {
+export async function getAllMahasiswa({ status }: GetAllMahasiswaFilter = {}) {
   try {
     const allMahasiswa = await prisma.mahasiswa.findMany({
       where: {
