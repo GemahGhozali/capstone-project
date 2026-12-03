@@ -10,9 +10,9 @@ import { DataColumnFilter } from "@/components/data/data-column-filter";
 import { MahasiswaOverview } from "../types";
 import { DataTableFeatures } from "@/components/data/features";
 import { createColumnHelper } from "@tanstack/react-table";
+import { IconEdit, IconTrash } from "@tabler/icons-react";
 import { generateNameInitials } from "@/utils/generate-name-initials";
 import { mahasiswaStatusStyles } from "../utils";
-import { IconEdit, IconEye, IconTrash } from "@tabler/icons-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 const columnHelper = createColumnHelper<DataTableFeatures, MahasiswaOverview>();
