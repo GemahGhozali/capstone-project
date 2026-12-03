@@ -12,7 +12,7 @@ export async function getAllMahasiswa({ status, kelasId }: GetAllMahasiswaFilter
   try {
     const allMahasiswa = await prisma.mahasiswa.findMany({
       where: {
-        ...(status?.length && { AND: [{ status: { in: status } }] }),
+        ...(status?.length && { status: { in: status } }),
         ...(kelasId && { kelasId }),
       },
       orderBy: { nim: "asc" },
