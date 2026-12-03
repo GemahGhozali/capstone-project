@@ -9,6 +9,7 @@ export async function getAllKelas() {
       nama: true,
       kode: true,
       angkatan: true,
+      status: true,
       _count: {
         select: {
           mahasiswa: true,
@@ -22,6 +23,7 @@ export async function getAllKelas() {
     nama: kelas.nama,
     kode: kelas.kode,
     angkatan: kelas.angkatan,
+    status: kelas.status,
     totalMahasiswa: kelas._count.mahasiswa,
   }));
 }
