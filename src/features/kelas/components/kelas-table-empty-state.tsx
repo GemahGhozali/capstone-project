@@ -11,7 +11,7 @@ interface KelasTableEmptyStateProps<TData extends RowData> {
 }
 
 export function KelasTableEmptyState<TData extends RowData>({ table, isArchieveView }: KelasTableEmptyStateProps<TData>) {
-  const searchQuery = (table.getColumn("nama")?.getFilterValue() as string) ?? "";
+  const searchQuery = (table.getColumn("search")?.getFilterValue() as string) ?? "";
 
   return (
     <Empty>

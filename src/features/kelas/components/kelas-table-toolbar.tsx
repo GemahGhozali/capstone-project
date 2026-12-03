@@ -20,7 +20,7 @@ export function KelasTableToolbar({ table, isArchieveView, onTambah }: KelasTabl
   return (
     <div className="space-y-6">
       <div className="flex gap-3 max-sm:flex-col">
-        <DataSearchBar table={table} columnId="nama" placeholder="Cari nama kelas disini..." className="sm:max-w-86 xl:shrink-0" />
+        <DataSearchBar table={table} columnId="search" placeholder="Cari nama atau kode kelas disini..." className="sm:max-w-86 xl:shrink-0" />
         {!isArchieveView && (
           <Button className="sm:ml-auto max-sm:w-full" onClick={onTambah}>
             Tambah Kelas <IconPlus data-icon="inline-end" />

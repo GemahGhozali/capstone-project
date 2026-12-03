@@ -1,8 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { IconEdit } from "@tabler/icons-react";
+import { IconEdit, IconEye } from "@tabler/icons-react";
 import { StatusKelas } from "@/generated/prisma/enums";
 import { KelasOverview } from "../types";
 import { kelasStatusStyles } from "../utils";
@@ -18,6 +19,12 @@ export interface KelasTableActions {
 
 export function kelasTableColumns({ onEdit }: KelasTableActions) {
   return columnHelper.columns([
+    columnHelper.accessor((row) => `${row.nama} ${row.kode}`, {
+      id: "search",
+      enableHiding: false,
+      filterFn: "includesString",
+    }),
+
     columnHelper.accessor("kode", {
       header: "Kode Kelas",
     }),
@@ -52,6 +59,11 @@ export function kelasTableColumns({ onEdit }: KelasTableActions) {
 
         return (
           <div className="space-x-3">
+            <Link href={`/kaprodi/daftar-kelas/${row.original.id}/mahasiswa`}>
+              <Button variant="outline" size="icon-sm">
+                <IconEye />
+              </Button>
+            </Link>
             <Button variant="outline" size="icon-sm" onClick={() => onEdit(kelas)}>
               <IconEdit />
             </Button>
