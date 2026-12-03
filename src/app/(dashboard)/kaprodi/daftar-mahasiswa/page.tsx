@@ -2,7 +2,7 @@ import { MahasiswaTable } from "@/features/mahasiswa/components/mahasiswa-table"
 import { getAllMahasiswa } from "@/features/mahasiswa/queries";
 
 export default async function DaftarMahasiswaPage() {
-  const mahasiswa = await getAllMahasiswa();
+  const mahasiswa = await getAllMahasiswa({ status: ["Aktif", "Tuntas", "Nonaktif"] });
 
   return (
     <div className="space-y-4">
