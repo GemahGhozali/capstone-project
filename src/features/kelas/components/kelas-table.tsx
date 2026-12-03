@@ -39,8 +39,6 @@ export function KelasTable({ data, isArchieveView = false }: KelasTableProps) {
       <DataTable
         data={data}
         columns={columns}
-        getRowId={(kelas) => kelas.id}
-        enableRowSelection
         initialState={{ columnVisibility: { search: false } }}
         renderToolbar={(table) => <KelasTableToolbar table={table} onTambah={handleTambah} isArchieveView={isArchieveView} />}
         renderEmptyState={(table) => <KelasTableEmptyState table={table} isArchieveView={isArchieveView} />}
