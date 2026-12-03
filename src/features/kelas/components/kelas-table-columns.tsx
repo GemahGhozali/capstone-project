@@ -8,7 +8,6 @@ import { KelasOverview } from "../types";
 import { IconEdit, IconEye } from "@tabler/icons-react";
 import { kelasStatusStyles } from "../utils";
 import { DataTableFeatures } from "@/components/data/features";
-import { ArchiveKelasButton } from "./archive-kelas-button";
 import { createColumnHelper } from "@tanstack/react-table";
 
 const columnHelper = createColumnHelper<DataTableFeatures, KelasOverview>();
@@ -68,7 +67,6 @@ export function kelasTableColumns({ onEdit, isArchieveView }: KelasTableActions)
             <Button variant="outline" size="icon-sm" onClick={() => onEdit(kelas)}>
               <IconEdit />
             </Button>
-            <ArchiveKelasButton id={kelas.id} status={kelas.status} />
           </div>
         );
       },
