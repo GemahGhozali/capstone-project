@@ -7,14 +7,15 @@ import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/
 
 interface KelasTableEmptyStateProps<TData extends RowData> {
   table: ReactTable<DataTableFeatures, TData>;
+  isArchieveView: boolean;
 }
 
-export function KelasTableEmptyState<TData extends RowData>({ table }: KelasTableEmptyStateProps<TData>) {
+export function KelasTableEmptyState<TData extends RowData>({ table, isArchieveView }: KelasTableEmptyStateProps<TData>) {
   const searchQuery = (table.getColumn("nama")?.getFilterValue() as string) ?? "";
 
   return (
     <Empty>
-      <EmptyHeader>
+      <EmptyHeader className="max-w-none!">
         <EmptyMedia variant="icon">
           <IconFolderOpen />
         </EmptyMedia>
@@ -24,6 +25,8 @@ export function KelasTableEmptyState<TData extends RowData>({ table }: KelasTabl
             <>
               Tidak ada kelas dengan nama <span className="font-medium">"{searchQuery}"</span>
             </>
+          ) : isArchieveView ? (
+            "Semua data kelas yang diarsipkan akan ditampilkan disini"
           ) : (
             "Semua data kelas akan ditampilkan disini"
           )}

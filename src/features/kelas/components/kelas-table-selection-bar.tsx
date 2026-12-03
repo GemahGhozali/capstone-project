@@ -12,9 +12,10 @@ import { useBulkArchiveKelas, useBulkUnarchiveKelas } from "../hooks";
 
 interface KelasTableSelectionBarProps {
   table: ReactTable<DataTableFeatures, KelasOverview>;
+  isArchieveView: boolean;
 }
 
-export function KelasTableSelectionBar({ table }: KelasTableSelectionBarProps) {
+export function KelasTableSelectionBar({ table, isArchieveView }: KelasTableSelectionBarProps) {
   const selectedRows = table.getSelectedRowModel().rows;
   const selectedKelasIds = selectedRows.map((row) => row.original.id);
 
@@ -49,14 +50,17 @@ export function KelasTableSelectionBar({ table }: KelasTableSelectionBarProps) {
             <IconX />
           </Button>
         </div>
-        <Button variant="outline" disabled={isPending} onClick={handleArchive}>
-          {isArchivePending ? "Memproses" : "Arsipkan"}
-          {isArchivePending ? <Spinner data-icon="inline-end" /> : <IconArchive data-icon="inline-end" />}
-        </Button>
-        <Button variant="default" disabled={isPending} onClick={handleUnarchive}>
-          {isUnarchivePending ? "Memproses" : "Kembalikan"}
-          {isUnarchivePending ? <Spinner data-icon="inline-end" /> : <IconRefresh data-icon="inline-end" />}
-        </Button>
+        {isArchieveView ? (
+          <Button variant="default" disabled={isPending} onClick={handleUnarchive}>
+            {isUnarchivePending ? "Memproses" : "Kembalikan"}
+            {isUnarchivePending ? <Spinner data-icon="inline-end" /> : <IconRefresh data-icon="inline-end" />}
+          </Button>
+        ) : (
+          <Button variant="outline" disabled={isPending} onClick={handleArchive}>
+            {isArchivePending ? "Memproses" : "Arsipkan"}
+            {isArchivePending ? <Spinner data-icon="inline-end" /> : <IconArchive data-icon="inline-end" />}
+          </Button>
+        )}
       </CardContent>
     </Card>
   );

@@ -10,9 +10,10 @@ import { KelasTableEmptyState } from "./kelas-table-empty-state";
 
 interface KelasTableProps {
   data: KelasOverview[];
+  isArchieveView?: boolean;
 }
 
-export function KelasTable({ data }: KelasTableProps) {
+export function KelasTable({ data, isArchieveView = false }: KelasTableProps) {
   const [kelasToEdit, setKelasToEdit] = useState<KelasOverview | undefined>(undefined);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
 
@@ -40,8 +41,8 @@ export function KelasTable({ data }: KelasTableProps) {
         getRowId={(kelas) => kelas.id}
         enableRowSelection
         initialState={{ columnVisibility: { search: false } }}
-        renderToolbar={(table) => <KelasTableToolbar table={table} onTambah={handleTambah} />}
-        renderEmptyState={(table) => <KelasTableEmptyState table={table} />}
+        renderToolbar={(table) => <KelasTableToolbar table={table} onTambah={handleTambah} isArchieveView={isArchieveView} />}
+        renderEmptyState={(table) => <KelasTableEmptyState table={table} isArchieveView={isArchieveView} />}
       />
       <KelasFormDialog kelas={kelasToEdit} open={isDialogOpen} onOpenChange={setIsDialogOpen} />
     </>

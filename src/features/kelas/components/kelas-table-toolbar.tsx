@@ -10,21 +10,24 @@ import { KelasTableSelectionBar } from "./kelas-table-selection-bar";
 
 interface KelasTableToolbarProps {
   table: ReactTable<DataTableFeatures, KelasOverview>;
+  isArchieveView: boolean;
   onTambah: () => void;
 }
 
-export function KelasTableToolbar({ table, onTambah }: KelasTableToolbarProps) {
+export function KelasTableToolbar({ table, isArchieveView, onTambah }: KelasTableToolbarProps) {
   const isSelectionActive = table.getSelectedRowModel().rows.length > 0;
 
   return (
     <div className="space-y-6">
       <div className="flex gap-3 max-sm:flex-col">
-        <DataSearchBar table={table} columnId="nama" placeholder="Cari nama kelas disini..." className="sm:max-w-80 xl:shrink-0" />
-        <Button className="sm:ml-auto max-sm:w-full" onClick={onTambah}>
-          Tambah Kelas <IconPlus data-icon="inline-end" />
-        </Button>
+        <DataSearchBar table={table} columnId="nama" placeholder="Cari nama kelas disini..." className="sm:max-w-86 xl:shrink-0" />
+        {!isArchieveView && (
+          <Button className="sm:ml-auto max-sm:w-full" onClick={onTambah}>
+            Tambah Kelas <IconPlus data-icon="inline-end" />
+          </Button>
+        )}
       </div>
-      {isSelectionActive && <KelasTableSelectionBar table={table} />}
+      {isSelectionActive && <KelasTableSelectionBar table={table} isArchieveView={isArchieveView} />}
     </div>
   );
 }
