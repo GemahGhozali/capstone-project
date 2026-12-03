@@ -2,7 +2,7 @@ import "server-only";
 
 import { prisma } from "@/libs/prisma";
 import { ImportMahasiswaRowSchema } from "./schemas";
-import { normalizeExcelCellValue, parseExcelDate, type ExcelDataRow } from "@/libs/excel";
+import { normalizeExcelCellValue, type ExcelDataRow } from "@/libs/excel";
 import { ImportMahasiswaRowError, MahasiswaImportColumn, MahasiswaImportRowToCreate, ParsedMahasiswaImportRow } from "./types";
 
 function generateMahasiswaDefaultEmail(nim: string): string {
@@ -21,7 +21,6 @@ function parseAndValidateImportRows(
       nim: normalizeExcelCellValue(cells[columnIndexes.nim]),
       namaLengkap: normalizeExcelCellValue(cells[columnIndexes.namaLengkap]),
       kodeKelas: normalizeExcelCellValue(cells[columnIndexes.kodeKelas]),
-      tanggalMasuk: parseExcelDate(cells[columnIndexes.tanggalMasuk]),
     };
 
     const parsedRow = ImportMahasiswaRowSchema.safeParse(rowCandidate);
@@ -157,7 +156,6 @@ export async function createImportedMahasiswaAccounts(rowsToCreate: MahasiswaImp
       return {
         id: user.id,
         nim: row.nim,
-        tanggalMasuk: row.tanggalMasuk,
         kelasId: row.kelasId,
         status: "Aktif" as const,
       };

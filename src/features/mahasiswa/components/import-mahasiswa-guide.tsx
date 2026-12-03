@@ -9,8 +9,7 @@ export function ImportMahasiswaGuide() {
           <ol className="list-decimal ml-4 text-muted-foreground space-y-3">
             <li>Silahkan download file template excel yang telah disediakan.</li>
             <li>
-              Isi data mahasiswa sesuai dengan kolom yang ada :{" "}
-              <span className="text-foreground font-medium">NIM, Nama Lengkap, Kode Kelas & Tanggal Masuk</span>.
+              Isi data mahasiswa sesuai dengan kolom yang ada : <span className="text-foreground font-medium">NIM, Nama Lengkap & Kode Kelas</span>.
             </li>
             <li>
               Isi data mahasiswa yang ingin di import pada sheet <span className="font-medium text-foreground">Import Mahasiswa</span>.

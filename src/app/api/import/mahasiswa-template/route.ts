@@ -8,7 +8,6 @@ type TemplateRow = {
   nim: string;
   namaLengkap: string;
   kodeKelas: string;
-  tanggalMasuk: Date;
 };
 
 type KelasRow = {
@@ -21,7 +20,6 @@ const templateColumns: ExcelColumn<TemplateRow>[] = [
   { header: "NIM", width: 18, value: (row) => row.nim },
   { header: "Nama Lengkap", width: 30, value: (row) => row.namaLengkap },
   { header: "Kode Kelas", width: 14, value: (row) => row.kodeKelas },
-  { header: "Tanggal Masuk", width: 16, value: (row) => row.tanggalMasuk },
 ];
 
 const kelasColumns: ExcelColumn<KelasRow>[] = [
@@ -56,7 +54,6 @@ export async function GET() {
           nim: "1234567890",
           namaLengkap: "Contoh Nama Mahasiswa",
           kodeKelas: "TI-1A",
-          tanggalMasuk: new Date(),
         },
       ],
     });

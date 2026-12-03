@@ -53,7 +53,6 @@ export async function getMahasiswaById(id: string) {
           select: {
             nim: true,
             status: true,
-            tanggalMasuk: true,
             kelas: {
               select: {
                 id: true,
@@ -76,7 +75,6 @@ export async function getMahasiswaById(id: string) {
       namaLengkap: user.namaLengkap,
       nim: mahasiswa.nim,
       kelas: mahasiswa.kelas,
-      tanggalMasuk: mahasiswa.tanggalMasuk,
       status: mahasiswa.status,
       alamatEmail: user.alamatEmail,
     };

@@ -27,7 +27,6 @@ export function useMahasiswaForm({ mahasiswa }: UseMahasiswaForm) {
       namaLengkap: mahasiswa?.namaLengkap ?? "",
       nim: mahasiswa?.nim ?? "",
       kelasId: mahasiswa?.kelas?.id ?? "",
-      tanggalMasuk: mahasiswa?.tanggalMasuk ?? undefined,
       status: mahasiswa?.status ?? "Aktif",
       alamatEmail: mahasiswa?.alamatEmail ?? "",
       password: "",

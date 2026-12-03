@@ -12,12 +12,12 @@ import {
 } from "./schemas";
 
 import { prisma } from "@/libs/prisma";
+import { hashPassword } from "@/libs/bcrypt";
 import { formatZodError } from "@/utils/format-zod-error";
 import { ActionResponse } from "@/types";
 import { StatusMahasiswa } from "@/generated/prisma/enums";
 import { userIsValidAndHasRole } from "@/libs/dal";
 import { deleteFile, uploadFileOptional } from "@/utils/file";
-import { hashPassword, hashPasswordsInBatches } from "@/libs/bcrypt";
 import { ImportMahasiswaResult, MahasiswaImportColumn } from "./types";
 import { createImportedMahasiswaAccounts, prepareMahasiswaImportRows } from "./services";
 import { ExcelReadError, getFilledExcelRows, readExcelSheet, resolveExcelColumnIndexes, ExcelSheetRows } from "@/libs/excel";
@@ -29,7 +29,7 @@ export async function createMahasiswa(data: CreateMahasiswaInput): Promise<Actio
     return { success: false, message: "Data tidak valid!", errors: formatZodError(parsed.error) };
   }
 
-  const { fotoProfil, namaLengkap, nim, kelasId, tanggalMasuk, status, alamatEmail, password } = parsed.data;
+  const { fotoProfil, namaLengkap, nim, kelasId, status, alamatEmail, password } = parsed.data;
 
   try {
     await userIsValidAndHasRole("Kaprodi");
@@ -92,7 +92,7 @@ export async function createMahasiswa(data: CreateMahasiswaInput): Promise<Actio
         });
 
         // Buat profil mahasiswa
-        await transaction.mahasiswa.create({ data: { id: user.id, nim, tanggalMasuk, kelasId, status } });
+        await transaction.mahasiswa.create({ data: { id: user.id, nim, kelasId, status } });
 
         // Insert role mahasiswa
         await transaction.userRole.create({ data: { userId: user.id, roleId: mahasiswaRole.id } });
@@ -118,7 +118,7 @@ export async function updateMahasiswa(id: string, data: UpdateMahasiswaInput): P
     return { success: false, message: "Data tidak valid!", errors: formatZodError(parsed.error) };
   }
 
-  const { fotoProfil, namaLengkap, nim, kelasId, tanggalMasuk, status, alamatEmail, password } = parsed.data;
+  const { fotoProfil, namaLengkap, nim, kelasId, status, alamatEmail, password } = parsed.data;
 
   try {
     await userIsValidAndHasRole("Kaprodi");
@@ -204,7 +204,7 @@ export async function updateMahasiswa(id: string, data: UpdateMahasiswaInput): P
         });
 
         // Update profil mahasiswa
-        await transaction.mahasiswa.update({ where: { id }, data: { nim, tanggalMasuk, kelasId, status } });
+        await transaction.mahasiswa.update({ where: { id }, data: { nim, kelasId, status } });
       })
       // Rollback : Hapus file baru yang telah diupload jika transaction gagal
       .catch(async (error) => {
@@ -325,14 +325,12 @@ const MAHASISWA_IMPORT_COLUMN_ALIASES = {
   nim: ["nim"],
   namaLengkap: ["nama lengkap", "nama"],
   kodeKelas: ["kode kelas"],
-  tanggalMasuk: ["tanggal masuk"],
 } as const satisfies Record<MahasiswaImportColumn, readonly string[]>;
 
 const MAHASISWA_IMPORT_COLUMN_LABELS: Record<MahasiswaImportColumn, string> = {
   nim: "NIM",
   namaLengkap: "Nama Lengkap",
   kodeKelas: "Kode Kelas",
-  tanggalMasuk: "Tanggal Masuk",
 };
 
 export async function importMahasiswa(data: ImportMahasiswaInput): Promise<ActionResponse<ImportMahasiswaResult>> {

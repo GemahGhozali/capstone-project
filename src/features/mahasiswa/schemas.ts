@@ -16,7 +16,6 @@ export const CreateMahasiswaSchema = z.object({
   namaLengkap: z.string().min(1, "Nama lengkap mahasiswa wajib diisi!"),
   nim: z.string().min(1, "NIM mahasiswa wajib diisi!"),
   kelasId: z.uuid("Kelas wajib dipilih!"),
-  tanggalMasuk: z.date("Tanggal masuk wajib diisi!"),
   status: z.enum(StatusMahasiswa, "Status keaktifan mahasiswa wajib dipilih!"),
   alamatEmail: z.email("Format email tidak valid!"),
   password: z.string().min(8, "Password wajib diisi dan minimal 8 karakter!"),
@@ -44,7 +43,6 @@ export const ImportMahasiswaRowSchema = z.object({
   nim: z.string().trim().min(1, "NIM wajib diisi!"),
   namaLengkap: z.string().trim().min(1, "Nama lengkap wajib diisi!"),
   kodeKelas: z.string().trim().min(1, "Kode kelas wajib diisi!"),
-  tanggalMasuk: z.date("Tanggal masuk tidak valid!"),
 });
 
 export type CreateMahasiswaInput = z.infer<typeof CreateMahasiswaSchema>;

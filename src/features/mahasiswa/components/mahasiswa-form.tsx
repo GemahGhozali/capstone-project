@@ -6,7 +6,6 @@ import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { Separator } from "@/components/ui/separator";
 import { useRouter } from "next/navigation";
-import { DatePicker } from "@/components/ui/date-picker";
 import { getAllKelas } from "@/features/kelas/queries";
 import { StatusMahasiswa } from "@/generated/prisma/enums";
 import { useMahasiswaForm } from "../hooks";
@@ -95,7 +94,7 @@ export function MahasiswaForm({ mahasiswa, kelas }: MahasiswaFormProps) {
               name="namaLengkap"
               control={control}
               render={({ field, fieldState }) => (
-                <Field data-invalid={fieldState.invalid} className="lg:col-span-2">
+                <Field data-invalid={fieldState.invalid}>
                   <FieldLabel htmlFor="namaLengkap">
                     Nama Lengkap <span className="text-red-600">*</span>
                   </FieldLabel>
@@ -184,29 +183,6 @@ export function MahasiswaForm({ mahasiswa, kelas }: MahasiswaFormProps) {
                   </Field>
                 );
               }}
-            />
-
-            {/* Tanggal Masuk */}
-            <Controller
-              control={control}
-              name="tanggalMasuk"
-              render={({ field, fieldState }) => (
-                <Field data-invalid={fieldState.invalid}>
-                  <FieldLabel htmlFor="tanggalMasuk">
-                    Tanggal Masuk <span className="text-red-600">*</span>
-                  </FieldLabel>
-                  <DatePicker
-                    id="tanggalMasuk"
-                    placeholder="Pilih tanggal masuk disini..."
-                    disabled={isPending}
-                    invalid={fieldState.invalid}
-                    value={field.value}
-                    onChange={field.onChange}
-                    onBlur={field.onBlur}
-                  />
-                  {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
-                </Field>
-              )}
             />
 
             {/* Status Keaktifan Mahasiswa */}

@@ -117,7 +117,6 @@ async function main() {
           id: user.id,
           nim: mahasiswa.nim,
           kelasId: kelasByKode[mahasiswa.kelas],
-          tanggalMasuk: new Date("2024-09-02"),
           status: mahasiswa.nonaktif ? "Nonaktif" : "Aktif",
         },
       });

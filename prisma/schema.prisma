@@ -84,6 +84,7 @@ model Kelas {
   nama      String      @db.VarChar(20)
   kode      String      @unique @db.VarChar(20)
   angkatan  Int         @db.SmallInt
+  status    StatusKelas @default(Aktif)
   createdAt DateTime    @default(now()) @map("created_at") @db.Timestamptz
   updatedAt DateTime    @updatedAt @map("updated_at") @db.Timestamptz
 
@@ -96,7 +97,6 @@ model Kelas {
 model Mahasiswa {
   id              String              @id @db.Uuid
   nim             String              @unique @db.VarChar
-  tanggalMasuk    DateTime            @map("tanggal_masuk") @db.Date
   status          StatusMahasiswa     @default(Aktif)
   dosenId         String?             @map("dosen_id") @db.Uuid
   kelasId         String              @map("kelas_id") @db.Uuid
@@ -477,4 +477,9 @@ enum WarnaLog {
   Warning
   Success
   Info
+}
+
+enum StatusKelas {
+  Aktif
+  Arsip
 }
