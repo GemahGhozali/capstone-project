@@ -115,7 +115,7 @@ export function capstoneProjectMonitoringTableColumns(data: CapstoneProjectMonit
       id: "actions",
       enableHiding: false,
       cell: ({ row }) => {
-        const { tim, proposal, resume } = row.original;
+        const { id, tim, proposal, resume } = row.original;
 
         return (
           <DropdownMenu>
@@ -125,6 +125,10 @@ export function capstoneProjectMonitoringTableColumns(data: CapstoneProjectMonit
             <DropdownMenuContent align="end" className="w-fit">
               <DropdownMenuGroup>
                 <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                <DropdownMenuItem render={<Link href={`/kaprodi/monitoring/${id}/detail`} />}>
+                  <IconUser />
+                  Detail Mahasiswa
+                </DropdownMenuItem>
                 {tim && (
                   <DropdownMenuItem render={<Link href={`/kaprodi/daftar-tim/${tim.id}/detail`} />}>
                     <IconUsers />
