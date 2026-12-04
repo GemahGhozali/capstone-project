@@ -36,8 +36,12 @@ export function CollapsibleSidebarMenu({ item, activeSidebarMenu, onClick }: Col
       <SidebarMenuItem>
         <CollapsibleTrigger
           render={(_props, { open }) => {
+            const hasActiveChild = item.children?.some((child) => child.url === activeSidebarMenu) ?? false;
+            const isSubmenuClosed = !open;
+            const isParentActive = hasActiveChild && (isSubmenuClosed || isCollapsed);
+
             return (
-              <SidebarMenuButton {..._props} tooltip={item.title} onClick={handleClick}>
+              <SidebarMenuButton {..._props} tooltip={item.title} isActive={isParentActive} onClick={handleClick}>
                 {item.icon}
                 <span className={cn("truncate duration-150", isCollapsed && "invisible")}>{item.title}</span>
                 <IconChevronDown
