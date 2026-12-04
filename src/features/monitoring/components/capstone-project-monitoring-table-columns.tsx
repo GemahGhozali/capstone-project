@@ -67,7 +67,7 @@ export function capstoneProjectMonitoringTableColumns(data: CapstoneProjectMonit
     }),
 
     columnHelper.accessor((row) => String(row.kelas.angkatan), {
-      id: "kelas.angkatan",
+      id: "angkatan",
       header: ({ column }) => <DataColumnFilter column={column} title="Angkatan" options={angkatanOptions} />,
       filterFn: "arrHas",
     }),

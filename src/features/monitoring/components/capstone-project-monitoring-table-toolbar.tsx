@@ -8,7 +8,7 @@ import { DataColumnVisibility } from "@/components/data/data-column-visibility";
 
 const ColumnLabels: Record<string, string> = {
   kelas_nama: "Kelas",
-  kelas_angkatan: "Angkatan",
+  angkatan: "Angkatan",
   dosenPembimbing: "Dosen Pembimbing",
   statusTim: "Status Tim",
   statusProposal: "Status Proposal",
