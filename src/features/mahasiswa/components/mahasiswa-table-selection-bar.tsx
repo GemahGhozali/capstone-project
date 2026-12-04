@@ -35,8 +35,14 @@ export function MahasiswaTableSelectionBar({ table }: MahasiswaTableSelectionBar
     const payload = { ids: selectedMahasiswaIds, status };
 
     await updateStatus(payload, {
-      onSuccess: () => table.resetRowSelection(),
-      onError: () => table.resetRowSelection(),
+      onSuccess: () => {
+        table.resetRowSelection();
+        table.resetColumnFilters();
+      },
+      onError: () => {
+        table.resetRowSelection();
+        table.resetColumnFilters();
+      },
     });
   };
 
