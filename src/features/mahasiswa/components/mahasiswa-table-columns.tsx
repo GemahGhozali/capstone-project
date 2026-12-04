@@ -19,10 +19,11 @@ const columnHelper = createColumnHelper<DataTableFeatures, MahasiswaOverview>();
 
 export interface MahasiswaTableActions {
   data: MahasiswaOverview[];
+  basePath: string;
   onDelete: (mahasiswa: MahasiswaOverview) => void;
 }
 
-export function mahasiswaTableColumns({ data, onDelete }: MahasiswaTableActions) {
+export function mahasiswaTableColumns({ data, basePath, onDelete }: MahasiswaTableActions) {
   // Value kelas unique dari semua data
   const kelasOptions = [...new Set(data.map((row) => row.kelas.nama))].sort();
 
@@ -88,7 +89,7 @@ export function mahasiswaTableColumns({ data, onDelete }: MahasiswaTableActions)
 
         return (
           <div className="space-x-3">
-            <Link href={`/kaprodi/daftar-mahasiswa/${mahasiswa.id}/edit`}>
+            <Link href={`${basePath}/${mahasiswa.id}/edit`}>
               <Button variant="outline" size="icon-sm">
                 <IconEdit stroke={1.75} />
               </Button>

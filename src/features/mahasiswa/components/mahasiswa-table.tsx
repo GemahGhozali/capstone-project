@@ -1,6 +1,7 @@
 "use client";
 
 import { DataTable } from "@/components/data/data-table";
+import { usePathname } from "next/navigation";
 import { MahasiswaOverview } from "../types";
 import { useMemo, useState } from "react";
 import { mahasiswaTableColumns } from "./mahasiswa-table-columns";
@@ -15,9 +16,11 @@ interface MahasiswaTableProps {
 }
 
 export function MahasiswaTable({ data, isArchieveView = false, hideActionButtons = false }: MahasiswaTableProps) {
+  const basePath = usePathname();
+
   const [mahasiswaToDelete, setMahasiswaToDelete] = useState<MahasiswaOverview | undefined>(undefined);
 
-  const columns = useMemo(() => mahasiswaTableColumns({ onDelete: setMahasiswaToDelete, data }), [setMahasiswaToDelete, data]);
+  const columns = useMemo(() => mahasiswaTableColumns({ onDelete: setMahasiswaToDelete, data, basePath }), [setMahasiswaToDelete, data]);
 
   return (
     <>

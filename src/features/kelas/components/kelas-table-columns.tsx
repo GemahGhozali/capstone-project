@@ -13,11 +13,12 @@ import { createColumnHelper } from "@tanstack/react-table";
 const columnHelper = createColumnHelper<DataTableFeatures, KelasOverview>();
 
 export interface KelasTableActions {
-  onEdit: (kelas: KelasOverview) => void;
+  basePath: string;
   isArchieveView: boolean;
+  onEdit: (kelas: KelasOverview) => void;
 }
 
-export function kelasTableColumns({ onEdit, isArchieveView }: KelasTableActions) {
+export function kelasTableColumns({ basePath, isArchieveView, onEdit }: KelasTableActions) {
   return columnHelper.columns([
     columnHelper.accessor((row) => `${row.nama} ${row.kode}`, {
       id: "search",
@@ -59,7 +60,7 @@ export function kelasTableColumns({ onEdit, isArchieveView }: KelasTableActions)
 
         return (
           <div className="space-x-3">
-            <Link href={`/kaprodi/daftar-kelas/${row.original.id}/mahasiswa`}>
+            <Link href={`${basePath}/${row.original.id}/mahasiswa`}>
               <Button variant="outline" size="icon-sm">
                 <IconEye />
               </Button>

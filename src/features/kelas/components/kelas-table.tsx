@@ -1,6 +1,7 @@
 "use client";
 
 import { DataTable } from "@/components/data/data-table";
+import { usePathname } from "next/navigation";
 import { KelasOverview } from "../types";
 import { KelasFormDialog } from "./kelas-form-dialog";
 import { useMemo, useState } from "react";
@@ -14,12 +15,15 @@ interface KelasTableProps {
 }
 
 export function KelasTable({ data, isArchieveView = false }: KelasTableProps) {
+  const basePath = usePathname();
+
   const [kelasToEdit, setKelasToEdit] = useState<KelasOverview | undefined>(undefined);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
 
   const columns = useMemo(
     () =>
       kelasTableColumns({
+        basePath,
         isArchieveView,
         onEdit: (kelas) => {
           setKelasToEdit(kelas);
