@@ -368,7 +368,6 @@ model ActivityLog {
   entityId  String     @map("entity_id") @db.Uuid
   userId    String?    @map("user_id") @db.Uuid
   pesan     String
-  warna     WarnaLog
   createdAt DateTime   @default(now()) @map("created_at") @db.Timestamptz
   updatedAt DateTime   @updatedAt @map("updated_at") @db.Timestamptz
 
@@ -469,14 +468,6 @@ enum EntityLog {
   Tim
   Proposal
   Resume
-}
-
-enum WarnaLog {
-  Neutral
-  Danger
-  Warning
-  Success
-  Info
 }
 
 enum StatusKelas {
