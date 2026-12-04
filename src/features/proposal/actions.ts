@@ -16,7 +16,6 @@ import { ActionResponse } from "@/types";
 import { StatusProposal } from "@/generated/prisma/enums";
 import { userIsValidAndHasRole } from "@/libs/dal";
 import { deleteFile, uploadFile } from "@/utils/file";
-import { getProposalStatusLogMessage, proposalStatusColors } from "./utils";
 
 export async function submitProposal(data: ProposalInput): Promise<ActionResponse> {
   const parsed = SubmitProposalSchema.safeParse(data);
@@ -90,28 +89,6 @@ export async function submitProposal(data: ProposalInput): Promise<ActionRespons
         // Membuat data proposal tim
         const newProposal = await trancastion.proposal.create({
           data: { judul, mitra, filePath, fileName, fileSize, timId: team.id },
-        });
-
-        // Membuat log aktivitas tim
-        await trancastion.activityLog.create({
-          data: {
-            userId: mahasiswaId,
-            entity: "Tim",
-            entityId: team.id,
-            pesan: "Ketua Tim telah mengajukan proposal",
-            warna: "Info",
-          },
-        });
-
-        // Membuat log aktivitas proposal
-        await trancastion.activityLog.create({
-          data: {
-            userId: mahasiswaId,
-            entity: "Proposal",
-            entityId: newProposal.id,
-            pesan: "Proposal telah disubmit dan menunggu review Dosen Capstone Project",
-            warna: "Info",
-          },
         });
       })
 
@@ -215,28 +192,6 @@ export async function updateProposal(id: string, data: ProposalInput): Promise<A
           where: { id: proposal.id },
           data: { judul, mitra, filePath: finalProposalPath, fileName, fileSize, status: "Menunggu" },
         });
-
-        // Membuat log aktivitas tim
-        await transaction.activityLog.create({
-          data: {
-            userId: mahasiswaId,
-            entity: "Tim",
-            entityId: proposal.tim.id,
-            pesan: "Ketua Tim memperbaharui proposal",
-            warna: "Info",
-          },
-        });
-
-        // Membuat log aktivitas proposal
-        await transaction.activityLog.create({
-          data: {
-            entity: "Proposal",
-            entityId: proposal.id,
-            userId: mahasiswaId,
-            pesan: "Proposal telah diperbaharui dan menunggu review Dosen Capstone Project",
-            warna: "Info",
-          },
-        });
       })
 
       // Rollback : Hapus file proposal baru yang telah diupload jika transaction gagal
@@ -292,17 +247,6 @@ export async function reviewProposal(id: string, data: ReviewProposalInput): Pro
       // Update status proposal jika status proposal saat ini masih terbuka (Menunggu)
       if (proposalAvailableToSetStatus) {
         await transaction.proposal.update({ where: { id }, data: { status: newStatus } });
-
-        // Membuat log aktivitas proposal
-        await transaction.activityLog.create({
-          data: {
-            userId: dosenId,
-            entity: "Proposal",
-            entityId: proposal.id,
-            warna: proposalStatusColors[newStatus],
-            pesan: getProposalStatusLogMessage(newStatus),
-          },
-        });
       }
 
       // Membuat data review proposal

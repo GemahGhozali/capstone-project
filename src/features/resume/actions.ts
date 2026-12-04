@@ -17,7 +17,6 @@ import { ActionResponse } from "@/types";
 import { userIsValidAndHasRole } from "@/libs/dal";
 import { deleteFile, uploadFile } from "@/utils/file";
 import { validateDosenPembimbing } from "@/features/dosen/services";
-import { getResumeStatusLogMessage, resumeStatusColors } from "./utils";
 
 export async function submitResume(data: ResumeInput): Promise<ActionResponse> {
   const parsed = SubmitResumeSchema.safeParse(data);
@@ -100,16 +99,7 @@ export async function submitResume(data: ResumeInput): Promise<ActionResponse> {
           data: { subjudul, dosenId, mahasiswaId, filePath, fileName, fileSize, proposalId: proposal.id },
         });
 
-        // Membuat log aktivitas resume
-        await transaction.activityLog.create({
-          data: {
-            userId: mahasiswaId,
-            entity: "Resume",
-            entityId: newResume.id,
-            pesan: "Resume telah disubmit dan menunggu review Dosen Pembimbing",
-            warna: "Info",
-          },
-        });
+
       })
 
       // Rollback : Hapus file resume yang telah diupload jika transaction gagal
@@ -204,16 +194,7 @@ export async function updateResume(id: string, data: ResumeInput): Promise<Actio
           data: { dosenId, subjudul, fileName, fileSize, filePath: finalResumePath, status: "Menunggu" },
         });
 
-        // Membuat log aktivitas resume
-        await transaction.activityLog.create({
-          data: {
-            userId: mahasiswaId,
-            entity: "Resume",
-            entityId: resume.id,
-            pesan: "Resume telah diperbarui dan menunggu review Dosen Pembimbing",
-            warna: "Info",
-          },
-        });
+
       })
 
       // Rollback : Hapus file resume baru yang telah diupload jika transaction gagal
@@ -286,15 +267,7 @@ export async function reviewResume(id: string, data: ReviewResumeInput): Promise
         data: { dosenId: newStatus === "Disetujui" ? resume.dosenId : null },
       });
 
-      await transaction.activityLog.create({
-        data: {
-          userId: dosenId,
-          entity: "Resume",
-          entityId: resume.id,
-          pesan: getResumeStatusLogMessage(newStatus),
-          warna: resumeStatusColors[newStatus],
-        },
-      });
+
 
       await transaction.resumeReview.create({ data: { resumeId: resume.id, dosenId, catatan, status: newStatus } });
     });

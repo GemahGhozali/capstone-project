@@ -1,12 +1,4 @@
-import { StatusProposal, WarnaLog } from "@/generated/prisma/enums";
-
-export const proposalStatusColors: Record<StatusProposal, WarnaLog> = {
-  Menunggu: "Info",
-  Ditolak: "Danger",
-  Revisi: "Warning",
-  Disetujui: "Success",
-  Arsip: "Neutral",
-};
+import { StatusProposal } from "@/generated/prisma/enums";
 
 export function getProposalStatusLogMessage(status: StatusProposal): string {
   if (status === "Disetujui") {

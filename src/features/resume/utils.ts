@@ -1,11 +1,4 @@
-import { StatusResume, WarnaLog } from "@/generated/prisma/enums";
-
-export const resumeStatusColors: Record<StatusResume, WarnaLog> = {
-  Menunggu: "Info",
-  Disetujui: "Success",
-  Ditolak: "Danger",
-  Arsip: "Neutral",
-};
+import { StatusResume } from "@/generated/prisma/enums";
 
 export function getResumeStatusLogMessage(status: StatusResume): string {
   if (status === "Disetujui") {
