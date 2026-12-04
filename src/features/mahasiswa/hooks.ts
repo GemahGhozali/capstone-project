@@ -41,7 +41,8 @@ export function useMahasiswaForm({ mahasiswa }: UseMahasiswaForm) {
 
     onSuccess: (response: ActionResponse) => {
       toast.add({ type: "success", description: response.message });
-      router.replace("/kaprodi/daftar-mahasiswa");
+      router.back();
+      router.refresh();
     },
 
     onError: (response: ActionResponse) => {
