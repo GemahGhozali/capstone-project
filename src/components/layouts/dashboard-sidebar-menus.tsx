@@ -18,7 +18,8 @@ import { Role } from "@/types";
 export type SidebarMenuItem = {
   url: string;
   title: string;
-  icon: React.JSX.Element;
+  icon?: React.JSX.Element;
+  children?: SidebarMenuItem[];
 };
 
 export type SidebarMenuGroup = {
@@ -152,19 +153,39 @@ const kaprodiSidebarMenus: SidebarMenuGroup[] = [
     label: "DATA MASTER",
     items: [
       {
-        title: "Daftar Mahasiswa",
-        url: "/kaprodi/daftar-mahasiswa",
-        icon: <IconUserCircle />,
-      },
-      {
         title: "Daftar Dosen",
         url: "/kaprodi/daftar-dosen",
         icon: <IconUserSquareRounded />,
       },
       {
+        title: "Daftar Mahasiswa",
+        url: "#",
+        icon: <IconUserCircle />,
+        children: [
+          {
+            title: "Semua Mahasiswa",
+            url: "/kaprodi/daftar-mahasiswa",
+          },
+          {
+            title: "Arsip Mahasiswa",
+            url: "/kaprodi/arsip-mahasiswa",
+          },
+        ],
+      },
+      {
         title: "Daftar Kelas",
-        url: "/kaprodi/daftar-kelas",
+        url: "#",
         icon: <IconBook2 />,
+        children: [
+          {
+            title: "Semua Kelas",
+            url: "/kaprodi/daftar-kelas",
+          },
+          {
+            title: "Arsip Kelas",
+            url: "/kaprodi/arsip-kelas",
+          },
+        ],
       },
       {
         title: "Daftar Program Studi",
@@ -190,13 +211,37 @@ export const roleSidebarMenus: Record<Role, SidebarMenuGroup[]> = {
 export function getActiveSidebarMenu(segments: string[], sidebarMenus: SidebarMenuGroup[]) {
   const activePath = "/" + segments.join("/");
 
-  const menuItems = sidebarMenus.flatMap((group) => group.items);
+  const candidates: string[] = [];
 
-  const menuItemUrls = menuItems.map((item) => item.url);
+  const findMatch = (items: SidebarMenuItem[]) => {
+    for (const item of items) {
+      if (item.url === activePath) {
+        candidates.push(item.url);
+      }
 
-  const matchedUrls = menuItemUrls.filter((url) => activePath === url || activePath.startsWith(url + "/"));
+      if (activePath.startsWith(item.url + "/")) {
+        candidates.push(item.url);
+      }
 
-  const sortedUrls = matchedUrls.sort((a, b) => b.length - a.length);
+      if (item.children) {
+        findMatch(item.children);
+      }
+    }
+  };
 
-  return sortedUrls[0];
+  for (const group of sidebarMenus) {
+    findMatch(group.items);
+  }
+
+  const exact = candidates.find((url) => url === activePath);
+
+  if (exact) {
+    return exact;
+  }
+
+  if (candidates.length > 0) {
+    return candidates.sort((a, b) => b.length - a.length)[0];
+  }
+
+  return undefined;
 }
