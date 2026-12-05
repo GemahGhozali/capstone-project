@@ -81,18 +81,17 @@ export async function verifyEmailAvailability(alamatEmail: string, userId: strin
 }
 
 export async function getAuthenticatedUserData() {
-  try {
-    const session = await requireSession();
+  const session = await requireSession();
 
-    const user = await prisma.user.findUnique({
+  try {
+    const user = await prisma.user.findUniqueOrThrow({
       where: { id: session.userId, isActive: true },
       select: { id: true, identifier: true, namaLengkap: true, alamatEmail: true, fotoProfil: true },
     });
 
-    if (!user) redirect("/");
-
     return user;
   } catch (error) {
-    redirect("/");
+    console.log("❌ Get Authenticated User Data Error :", error);
+    throw new Error("Terjadi kesalahan pada server!");
   }
 }
