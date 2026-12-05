@@ -5,7 +5,7 @@ import { Separator } from "@/components/ui/separator";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { CapstoneProjectProgress } from "../types";
 import { IconCheck, IconClockHour3, IconX } from "@tabler/icons-react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Stepper, StepperDescription, StepperIndicator, StepperItem, StepperNav, StepperSeparator, StepperTitle, StepperTrigger, StepState } from "@/components/ui/stepper";
 
 function generateCapstoneProjectSteps({ statusTim, statusProposal, statusResume }: CapstoneProjectProgress) {
@@ -64,10 +64,9 @@ function getCurrentStep(steps: { state: StepState }[]) {
 
 interface MahasiswaCapstoneProjectProgressProps {
   progress: CapstoneProjectProgress;
-  viewer: "Mahasiswa" | "Dosen";
 }
 
-export function MahasiswaCapstoneProjectProgress({ progress, viewer }: MahasiswaCapstoneProjectProgressProps) {
+export function MahasiswaCapstoneProjectProgress({ progress }: MahasiswaCapstoneProjectProgressProps) {
   const isMobile = useIsMobile({ breakpoint: 1024 });
   const capstoneProjectSteps = generateCapstoneProjectSteps(progress);
   const currentStep = getCurrentStep(capstoneProjectSteps);
@@ -76,7 +75,6 @@ export function MahasiswaCapstoneProjectProgress({ progress, viewer }: Mahasiswa
     <Card>
       <CardHeader>
         <CardTitle>Progress Capstone Project</CardTitle>
-        <CardDescription>Pantau aktivitas dan perkembangan capstone project {viewer === "Mahasiswa" ? "anda" : "mahasiswa"}</CardDescription>
       </CardHeader>
       <Separator />
       <CardContent>
