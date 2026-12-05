@@ -1,7 +1,8 @@
 import {
+  getMahasiswaActivityLog,
+  getKaprodiDashboardOverview,
   getAllBimbinganMahasiswaMonitoring,
   getDosenPembimbingDashboardOverview,
-  getKaprodiDashboardOverview,
   getAllMahasiswaCapstoneProjectProgress,
   getDosenCapstoneProjectDashboardOverview,
 } from "./queries";
@@ -13,6 +14,7 @@ export type DosenPembimbingDashboard = Awaited<ReturnType<typeof getDosenPembimb
 export type KaprodiDashboard = Awaited<ReturnType<typeof getKaprodiDashboardOverview>>;
 export type CapstoneProjectMonitoring = Awaited<ReturnType<typeof getAllMahasiswaCapstoneProjectProgress>>[number];
 export type BimbinganMahasiswaMonitoring = Awaited<ReturnType<typeof getAllBimbinganMahasiswaMonitoring>>[number];
+export type MahasiswaActivityLog = Awaited<ReturnType<typeof getMahasiswaActivityLog>>;
 
 export type CapstoneProjectProgress = {
   statusTim: "Menunggu Persetujuan" | "Lengkap" | "Tidak Ada";

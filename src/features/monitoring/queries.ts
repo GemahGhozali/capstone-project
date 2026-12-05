@@ -2,7 +2,7 @@ import "server-only";
 
 import { prisma } from "@/libs/prisma";
 import { requireRole } from "@/libs/dal";
-import { StatusProposal } from "@/generated/prisma/enums";
+import { EntityLog, StatusProposal } from "@/generated/prisma/enums";
 import { CapstoneProjectProgress } from "./types";
 
 export async function getDosenCapstoneProjectDashboardOverview() {
@@ -307,6 +307,62 @@ export async function getAllMahasiswaCapstoneProjectProgress() {
     });
   } catch (error) {
     console.error("❌ Get All Mahasiswa Capstone Project Progress Error :", error);
+    throw new Error("Terjadi kesalahan pada server!");
+  }
+}
+
+async function fetchEntityLogs(entity: EntityLog, entityId?: string) {
+  if (!entityId) return [];
+
+  return prisma.activityLog.findMany({
+    where: { entity, entityId },
+    orderBy: { createdAt: "asc" },
+    select: { id: true, pesan: true, createdAt: true },
+  });
+}
+
+export async function getMahasiswaActivityLog(mahasiswaId: string) {
+  await requireRole("Kaprodi");
+
+  try {
+    const mahasiswa = await prisma.mahasiswa.findUnique({
+      where: { id: mahasiswaId },
+      select: {
+        resume: {
+          select: {
+            id: true,
+          },
+        },
+        anggotaTim: {
+          select: {
+            tim: {
+              select: {
+                id: true,
+                proposal: {
+                  select: {
+                    id: true,
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+    });
+
+    const timId = mahasiswa?.anggotaTim?.tim?.id;
+    const proposalId = mahasiswa?.anggotaTim?.tim?.proposal?.id;
+    const resumeId = mahasiswa?.resume?.id;
+
+    const [tim, proposal, resume] = await Promise.all([
+      fetchEntityLogs("Tim", timId),
+      fetchEntityLogs("Proposal", proposalId),
+      fetchEntityLogs("Resume", resumeId),
+    ]);
+
+    return { tim, proposal, resume };
+  } catch (error) {
+    console.error("❌ Get Mahasiswa Activity Log Error :", error);
     throw new Error("Terjadi kesalahan pada server!");
   }
 }
