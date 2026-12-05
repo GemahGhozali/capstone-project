@@ -24,7 +24,7 @@ export async function userIsValidAndHasRole(...allowedRoles: Role[]) {
 
   const user = await prisma.user.findUnique({
     where: { id: session.userId, isActive: true },
-    select: { id: true },
+    select: { id: true, namaLengkap: true },
   });
 
   if (!user) redirect("/");
