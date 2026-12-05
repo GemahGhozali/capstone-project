@@ -27,7 +27,7 @@ export async function submitProposal(data: ProposalInput): Promise<ActionRespons
   const { judul, mitra, file } = parsed.data;
 
   try {
-    const { id: mahasiswaId } = await userIsValidAndHasRole("Mahasiswa");
+    const { id: mahasiswaId, namaLengkap: mahasiswaName } = await userIsValidAndHasRole("Mahasiswa");
 
     const mahasiswa = await prisma.anggotaTim.findUnique({
       where: { mahasiswaId },
@@ -90,6 +90,16 @@ export async function submitProposal(data: ProposalInput): Promise<ActionRespons
         const newProposal = await trancastion.proposal.create({
           data: { judul, mitra, filePath, fileName, fileSize, timId: team.id },
         });
+
+        // Membuat log aktivitas proposal
+        await trancastion.activityLog.create({
+          data: {
+            userId: mahasiswaId,
+            entity: "Proposal",
+            entityId: newProposal.id,
+            pesan: `${mahasiswaName} mengajukan proposal tim dengan judul "${judul}"`,
+          },
+        });
       })
 
       // Rollback : Hapus file proposal yang telah diupload jika transaction gagal
@@ -115,7 +125,7 @@ export async function updateProposal(id: string, data: ProposalInput): Promise<A
   const { judul, mitra, file } = parsed.data;
 
   try {
-    const { id: mahasiswaId } = await userIsValidAndHasRole("Mahasiswa");
+    const { id: mahasiswaId, namaLengkap: mahasiswaName } = await userIsValidAndHasRole("Mahasiswa");
 
     // Validasi 1 : Cek apakah data proposal ditemukan
     const proposal = await prisma.proposal.findUnique({
@@ -192,6 +202,16 @@ export async function updateProposal(id: string, data: ProposalInput): Promise<A
           where: { id: proposal.id },
           data: { judul, mitra, filePath: finalProposalPath, fileName, fileSize, status: "Menunggu" },
         });
+
+        // Membuat log aktivitas proposal
+        await transaction.activityLog.create({
+          data: {
+            userId: mahasiswaId,
+            entity: "Proposal",
+            entityId: proposal.id,
+            pesan: `${mahasiswaName} memperbaharui proposal tim`,
+          },
+        });
       })
 
       // Rollback : Hapus file proposal baru yang telah diupload jika transaction gagal
@@ -224,7 +244,7 @@ export async function reviewProposal(id: string, data: ReviewProposalInput): Pro
   const { status: newStatus, catatan } = parsed.data;
 
   try {
-    const { id: dosenId } = await userIsValidAndHasRole("Dosen Capstone Project");
+    const { id: dosenId, namaLengkap: dosenName } = await userIsValidAndHasRole("Dosen Capstone Project");
 
     // Validasi 1 : Cek apakah data proposal ditemukan
     const proposal = await prisma.proposal.findUnique({ where: { id }, select: { id: true, status: true } });
@@ -247,6 +267,28 @@ export async function reviewProposal(id: string, data: ReviewProposalInput): Pro
       // Update status proposal jika status proposal saat ini masih terbuka (Menunggu)
       if (proposalAvailableToSetStatus) {
         await transaction.proposal.update({ where: { id }, data: { status: newStatus } });
+
+        const actionWord = newStatus === "Disetujui" ? "menyetujui" : newStatus === "Ditolak" ? "menolak" : "meminta revisi";
+
+        // Membuat log aktivitas proposal
+        await transaction.activityLog.create({
+          data: {
+            userId: dosenId,
+            entity: "Proposal",
+            entityId: proposal.id,
+            pesan: `${dosenName} ${actionWord} proposal tim`,
+          },
+        });
+      } else {
+        // Membuat log aktivitas proposal
+        await transaction.activityLog.create({
+          data: {
+            userId: dosenId,
+            entity: "Proposal",
+            entityId: proposal.id,
+            pesan: `${dosenName} menambahkan feedback lanjutan pada proposal tim`,
+          },
+        });
       }
 
       // Membuat data review proposal

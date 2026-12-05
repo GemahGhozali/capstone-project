@@ -28,7 +28,7 @@ export async function submitResume(data: ResumeInput): Promise<ActionResponse> {
   const { subjudul, dosenId, file } = parsed.data;
 
   try {
-    const { id: mahasiswaId } = await userIsValidAndHasRole("Mahasiswa");
+    const { id: mahasiswaId, namaLengkap: mahasiswaName } = await userIsValidAndHasRole("Mahasiswa");
 
     const mahasiswa = await prisma.mahasiswa.findUnique({
       where: { id: mahasiswaId },
@@ -88,6 +88,13 @@ export async function submitResume(data: ResumeInput): Promise<ActionResponse> {
       return { success: false, message: dosenPembimbingValidation.message };
     }
 
+    const dosen = await prisma.dosen.findUniqueOrThrow({
+      where: { id: dosenId },
+      select: { user: { select: { namaLengkap: true } } },
+    });
+
+    const dosenPembimbingName = dosen.user.namaLengkap;
+
     const filePath = await uploadFile({ file, uploadPath: "/documents/resume/" });
     const fileName = file.name;
     const fileSize = file.size;
@@ -99,7 +106,15 @@ export async function submitResume(data: ResumeInput): Promise<ActionResponse> {
           data: { subjudul, dosenId, mahasiswaId, filePath, fileName, fileSize, proposalId: proposal.id },
         });
 
-
+        // Membuat log aktivitas resume
+        await transaction.activityLog.create({
+          data: {
+            userId: mahasiswaId,
+            entity: "Resume",
+            entityId: newResume.id,
+            pesan: `${mahasiswaName} mengajukan resume "${subjudul}" kepada ${dosenPembimbingName}`,
+          },
+        });
       })
 
       // Rollback : Hapus file resume yang telah diupload jika transaction gagal
@@ -122,10 +137,10 @@ export async function updateResume(id: string, data: ResumeInput): Promise<Actio
     return { success: false, message: "Data tidak valid!", errors: formatZodError(parsed.error) };
   }
 
-  const { subjudul, dosenId, file } = parsed.data;
+  const { subjudul, dosenId: newDosenId, file } = parsed.data;
 
   try {
-    const { id: mahasiswaId } = await userIsValidAndHasRole("Mahasiswa");
+    const { id: mahasiswaId, namaLengkap: mahasiswaName } = await userIsValidAndHasRole("Mahasiswa");
 
     const resume = await prisma.resume.findUnique({
       where: { id },
@@ -136,6 +151,7 @@ export async function updateResume(id: string, data: ResumeInput): Promise<Actio
         fileName: true,
         fileSize: true,
         mahasiswaId: true,
+        dosenId: true,
       },
     });
 
@@ -166,7 +182,7 @@ export async function updateResume(id: string, data: ResumeInput): Promise<Actio
     }
 
     // Validasi 5 : Cek apakah dosen pembimbing yang dipilih memenuhi syarat
-    const dosenPembimbingValidation = await validateDosenPembimbing(dosenId, { excludeResumeId: resume.id });
+    const dosenPembimbingValidation = await validateDosenPembimbing(newDosenId, { excludeResumeId: resume.id });
 
     if (!dosenPembimbingValidation.isValid) {
       return { success: false, message: dosenPembimbingValidation.message };
@@ -183,6 +199,7 @@ export async function updateResume(id: string, data: ResumeInput): Promise<Actio
       finalResumePath = newUploadedResumePath;
     }
 
+    const currentDosenId = resume.dosenId;
     const fileName = isNewResumeUploaded ? file.name : resume.fileName;
     const fileSize = isNewResumeUploaded ? file.size : resume.fileSize;
 
@@ -191,10 +208,36 @@ export async function updateResume(id: string, data: ResumeInput): Promise<Actio
         // Memperbaharui data resume dan reset status menjadi "Menunggu"
         await transaction.resume.update({
           where: { id: resume.id },
-          data: { dosenId, subjudul, fileName, fileSize, filePath: finalResumePath, status: "Menunggu" },
+          data: { dosenId: newDosenId, subjudul, fileName, fileSize, filePath: finalResumePath, status: "Menunggu" },
         });
 
+        // Membuat log aktivitas resume
+        await transaction.activityLog.create({
+          data: {
+            userId: mahasiswaId,
+            entity: "Resume",
+            entityId: resume.id,
+            pesan: `${mahasiswaName} memperbarui resume"`,
+          },
+        });
 
+        if (currentDosenId !== newDosenId) {
+          const dosen = await transaction.dosen.findUniqueOrThrow({
+            where: { id: newDosenId },
+            select: { user: { select: { namaLengkap: true } } },
+          });
+
+          const dosenPembimbingName = dosen.user.namaLengkap;
+
+          await transaction.activityLog.create({
+            data: {
+              userId: mahasiswaId,
+              entity: "Resume",
+              entityId: resume.id,
+              pesan: `${mahasiswaName} mengajukan resume "${subjudul}" kepada ${dosenPembimbingName}`,
+            },
+          });
+        }
       })
 
       // Rollback : Hapus file resume baru yang telah diupload jika transaction gagal
@@ -227,7 +270,7 @@ export async function reviewResume(id: string, data: ReviewResumeInput): Promise
   const { status: newStatus, catatan } = parsed.data;
 
   try {
-    const { id: dosenId } = await userIsValidAndHasRole("Dosen Pembimbing");
+    const { id: dosenId, namaLengkap: dosenName } = await userIsValidAndHasRole("Dosen Pembimbing");
 
     const resume = await prisma.resume.findUnique({
       where: { id },
@@ -236,6 +279,15 @@ export async function reviewResume(id: string, data: ReviewResumeInput): Promise
         status: true,
         dosenId: true,
         mahasiswaId: true,
+        mahasiswa: {
+          select: {
+            user: {
+              select: {
+                namaLengkap: true,
+              },
+            },
+          },
+        },
       },
     });
 
@@ -258,16 +310,27 @@ export async function reviewResume(id: string, data: ReviewResumeInput): Promise
       return { success: false, message: "Hanya dosen pembimbing terpilih yang berhak me-review resume ini!" };
     }
 
+    const mahasiswaName = resume.mahasiswa.user.namaLengkap;
+
     // Validasi 4 : Sinkronkan status resume, dosen pembimbing mahasiswa, log, dan review
     await prisma.$transaction(async (transaction) => {
       await transaction.resume.update({ where: { id: resume.id }, data: { status: newStatus } });
+
+      // Membuat log aktivitas resume
+      const actionWord = newStatus === "Disetujui" ? "menyetujui" : "menolak";
+      await transaction.activityLog.create({
+        data: {
+          userId: dosenId,
+          entity: "Resume",
+          entityId: resume.id,
+          pesan: `${dosenName} ${actionWord} resume ${mahasiswaName}`,
+        },
+      });
 
       await transaction.mahasiswa.update({
         where: { id: resume.mahasiswaId },
         data: { dosenId: newStatus === "Disetujui" ? resume.dosenId : null },
       });
-
-
 
       await transaction.resumeReview.create({ data: { resumeId: resume.id, dosenId, catatan, status: newStatus } });
     });

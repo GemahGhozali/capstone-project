@@ -18,7 +18,7 @@ export async function createTeam(data: TeamInput): Promise<ActionResponse> {
   const { namaTim, anggota } = parsed.data;
 
   try {
-    const { id: leaderId } = await userIsValidAndHasRole("Mahasiswa");
+    const { id: leaderId, namaLengkap: leaderName } = await userIsValidAndHasRole("Mahasiswa");
 
     // Validasi 1 : Cek apakah ketua sudah memiliki tim
     const leaderAlreadyHasTeam = await prisma.anggotaTim.findUnique({
@@ -63,6 +63,9 @@ export async function createTeam(data: TeamInput): Promise<ActionResponse> {
       };
     }
 
+    const invitedMembers = anggota.filter((member) => member.id !== leaderId);
+    const totalInvitation = invitedMembers.length;
+
     await prisma.$transaction(async (transaction) => {
       const newTeam = await transaction.tim.create({ data: { nama: namaTim } });
 
@@ -80,6 +83,28 @@ export async function createTeam(data: TeamInput): Promise<ActionResponse> {
             kategoriCapstone: member.kategoriCapstone,
           };
         }),
+      });
+
+      await transaction.activityLog.create({
+        data: {
+          userId: leaderId,
+          entity: "Tim",
+          entityId: newTeam.id,
+          pesan: `${leaderName} membentuk tim "${namaTim}"`,
+        },
+      });
+
+      const singleInvitationMessage = `${leaderName} mengundang ${invitedMembers[0].namaLengkap} ke dalam tim`;
+      const multipleInvitationMessage = `${leaderName} mengundang ${totalInvitation} anggota ke dalam tim`;
+      const pesan = totalInvitation === 1 ? singleInvitationMessage : multipleInvitationMessage;
+
+      await transaction.activityLog.create({
+        data: {
+          userId: leaderId,
+          entity: "Tim",
+          entityId: newTeam.id,
+          pesan,
+        },
       });
     });
 
@@ -100,7 +125,7 @@ export async function updateTeam(id: string, data: TeamInput): Promise<ActionRes
   const { namaTim, anggota } = parsed.data;
 
   try {
-    const { id: leaderId } = await userIsValidAndHasRole("Mahasiswa");
+    const { id: leaderId, namaLengkap: leaderName } = await userIsValidAndHasRole("Mahasiswa");
 
     const team = await prisma.tim.findUnique({
       where: { id },
@@ -109,7 +134,18 @@ export async function updateTeam(id: string, data: TeamInput): Promise<ActionRes
         nama: true,
         proposal: { select: { status: true } },
         anggotaTim: {
-          select: { mahasiswaId: true, peran: true, kategoriCapstone: true },
+          select: {
+            mahasiswaId: true,
+            peran: true,
+            kategoriCapstone: true,
+            mahasiswa: {
+              select: {
+                user: {
+                  select: { namaLengkap: true },
+                },
+              },
+            },
+          },
         },
       },
     });
@@ -204,6 +240,17 @@ export async function updateTeam(id: string, data: TeamInput): Promise<ActionRes
     const deletedTeamMemberIds = deletedTeamMembers.map((member) => member.mahasiswaId);
     const hasDeletedTeamMembers = deletedTeamMemberIds.length > 0;
 
+    const totalInvitedMembers = newInvitedTeamMembers.length;
+    const totalKickedMembers = deletedTeamMembers.length;
+
+    const singleInvitationMessage = `${leaderName} mengundang ${newInvitedTeamMembers[0]?.namaLengkap} ke dalam tim`;
+    const multipleInvitationMessage = `${leaderName} mengundang ${totalInvitedMembers} anggota ke dalam tim`;
+    const invitationMessage = totalInvitedMembers === 1 ? singleInvitationMessage : multipleInvitationMessage;
+
+    const singleKickedMessage = `${leaderName} mengeluarkan ${deletedTeamMembers[0]?.mahasiswa?.user?.namaLengkap} dari tim`;
+    const multipleKickedMessage = `${leaderName} mengeluarkan ${totalKickedMembers} anggota dari tim`;
+    const kickedMessage = totalKickedMembers === 1 ? singleKickedMessage : multipleKickedMessage;
+
     await prisma.$transaction(async (transaction) => {
       if (teamNameChanged) {
         await transaction.tim.update({ where: { id: team.id }, data: { nama: namaTim } });
@@ -212,6 +259,15 @@ export async function updateTeam(id: string, data: TeamInput): Promise<ActionRes
       if (hasDeletedTeamMembers) {
         await transaction.anggotaTim.deleteMany({
           where: { timId: team.id, mahasiswaId: { in: deletedTeamMemberIds } },
+        });
+
+        await transaction.activityLog.create({
+          data: {
+            userId: leaderId,
+            entity: "Tim",
+            entityId: team.id,
+            pesan: kickedMessage,
+          },
         });
       }
 
@@ -224,6 +280,15 @@ export async function updateTeam(id: string, data: TeamInput): Promise<ActionRes
             statusPersetujuan: StatusPersetujuan.Menunggu,
             kategoriCapstone: mahasiswa.kategoriCapstone,
           })),
+        });
+
+        await transaction.activityLog.create({
+          data: {
+            userId: leaderId,
+            entity: "Tim",
+            entityId: team.id,
+            pesan: invitationMessage,
+          },
         });
       }
 
@@ -244,11 +309,35 @@ export async function updateTeam(id: string, data: TeamInput): Promise<ActionRes
 
 export async function acceptTeamInvitation(): Promise<ActionResponse> {
   try {
-    const { id: mahasiswaId } = await userIsValidAndHasRole("Mahasiswa");
+    const { id: mahasiswaId, namaLengkap: mahasiswaName } = await userIsValidAndHasRole("Mahasiswa");
 
-    const { count } = await prisma.anggotaTim.updateMany({
-      where: { mahasiswaId, peran: "Anggota", statusPersetujuan: "Menunggu" },
-      data: { statusPersetujuan: "Disetujui" },
+    const { count } = await prisma.$transaction(async (transaction) => {
+      const pendingMember = await transaction.anggotaTim.findFirst({
+        where: { mahasiswaId, peran: "Anggota", statusPersetujuan: "Menunggu" },
+        select: { timId: true },
+      });
+
+      const { count } = await transaction.anggotaTim.updateMany({
+        where: { mahasiswaId, peran: "Anggota", statusPersetujuan: "Menunggu" },
+        data: { statusPersetujuan: "Disetujui" },
+      });
+
+      const acceptInvitationSuccess = count > 0;
+      const mahasiswaIsPendingMember = pendingMember !== null;
+      const shouldCreateActivityLog = acceptInvitationSuccess && mahasiswaIsPendingMember;
+
+      if (shouldCreateActivityLog) {
+        await transaction.activityLog.create({
+          data: {
+            userId: mahasiswaId,
+            entity: "Tim",
+            entityId: pendingMember.timId,
+            pesan: `${mahasiswaName} setuju untuk bergabung ke dalam tim`,
+          },
+        });
+      }
+
+      return { count };
     });
 
     const mahasiswaHasNoPendingTeamInvitation = count === 0;
@@ -266,10 +355,34 @@ export async function acceptTeamInvitation(): Promise<ActionResponse> {
 
 export async function rejectTeamInvitation(): Promise<ActionResponse> {
   try {
-    const { id: mahasiswaId } = await userIsValidAndHasRole("Mahasiswa");
+    const { id: mahasiswaId, namaLengkap: mahasiswaName } = await userIsValidAndHasRole("Mahasiswa");
 
-    const { count } = await prisma.anggotaTim.deleteMany({
-      where: { mahasiswaId, peran: "Anggota", statusPersetujuan: "Menunggu" },
+    const { count } = await prisma.$transaction(async (transaction) => {
+      const pendingMember = await transaction.anggotaTim.findFirst({
+        where: { mahasiswaId, peran: "Anggota", statusPersetujuan: "Menunggu" },
+        select: { timId: true },
+      });
+
+      const { count } = await transaction.anggotaTim.deleteMany({
+        where: { mahasiswaId, peran: "Anggota", statusPersetujuan: "Menunggu" },
+      });
+
+      const acceptInvitationSuccess = count > 0;
+      const mahasiswaIsPendingMember = pendingMember !== null;
+      const shouldCreateActivityLog = acceptInvitationSuccess && mahasiswaIsPendingMember;
+
+      if (shouldCreateActivityLog) {
+        await transaction.activityLog.create({
+          data: {
+            userId: mahasiswaId,
+            entity: "Tim",
+            entityId: pendingMember.timId,
+            pesan: `${mahasiswaName} menolak untuk bergabung ke dalam tim`,
+          },
+        });
+      }
+
+      return { count };
     });
 
     const mahasiswaHasNoPendingTeamInvitation = count === 0;
