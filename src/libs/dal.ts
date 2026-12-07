@@ -19,15 +19,22 @@ export const requireRole = cache(async (...allowedRoles: Role[]): Promise<Sessio
   return session;
 });
 
+const requireActiveUser = cache(async (userId: string) => {
+  try {
+    return await prisma.user.findUnique({
+      where: { id: userId, isActive: true },
+      select: { id: true, namaLengkap: true },
+    });
+  } catch (error) {
+    throw new Error("Terjadi kesalahan pada server!");
+  }
+});
+
 export async function userIsValidAndHasRole(...allowedRoles: Role[]) {
   const session = await requireRole(...allowedRoles);
+  const user = await requireActiveUser(session.userId);
 
-  const user = await prisma.user.findUnique({
-    where: { id: session.userId, isActive: true },
-    select: { id: true, namaLengkap: true },
-  });
+  if (!user) redirect("/api/auth/force-logout");
 
-  if (!user) redirect("/");
-
-  return user;
+  return { ...user, currentRole: session.currentRole };
 }
