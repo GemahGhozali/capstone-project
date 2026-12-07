@@ -2,10 +2,13 @@ import "server-only";
 
 import { Role } from "@/types";
 import { prisma } from "@/libs/prisma";
+import { userIsValidAndHasRole } from "@/libs/dal";
 
 export async function getAllDosen() {
+  await userIsValidAndHasRole("Kaprodi");
+
   try {
-    const allDosen = await prisma.dosen.findMany({
+    const dosenList = await prisma.dosen.findMany({
       orderBy: { createdAt: "asc" },
       select: {
         nip: true,
@@ -28,7 +31,7 @@ export async function getAllDosen() {
       },
     });
 
-    return allDosen.map((dosen) => {
+    return dosenList.map((dosen) => {
       const { user: account } = dosen;
 
       return {
@@ -42,12 +45,14 @@ export async function getAllDosen() {
       };
     });
   } catch (error) {
-    console.error("❌ Get Dosen By ID Error :", error);
+    console.log("❌ Get All Dosen Error :", error);
     throw new Error("Terjadi kesalahan pada server!");
   }
 }
 
 export async function getDosenById(id: string) {
+  await userIsValidAndHasRole("Kaprodi");
+
   try {
     const user = await prisma.user.findUnique({
       where: { id },
@@ -103,12 +108,14 @@ export async function getDosenById(id: string) {
       statusBimbingan: dosen.dosenPembimbingDetail?.status,
     };
   } catch (error) {
-    console.error("❌ Get Dosen By ID Error :", error);
+    console.log("❌ Get Dosen By ID Error :", error);
     throw new Error("Terjadi kesalahan pada server!");
   }
 }
 
 export async function getAllDosenRoles() {
+  await userIsValidAndHasRole("Kaprodi");
+
   try {
     return prisma.role.findMany({
       select: { id: true, nama: true },
@@ -120,6 +127,8 @@ export async function getAllDosenRoles() {
 }
 
 export async function getAllDosenPembimbing() {
+  await userIsValidAndHasRole("Kaprodi", "Mahasiswa");
+
   try {
     const dosenPembimbingList = await prisma.dosen.findMany({
       where: {
@@ -176,7 +185,7 @@ export async function getAllDosenPembimbing() {
       };
     });
   } catch (error) {
-    console.error("❌ Get All Dosen Pembimbing Error :", error);
+    console.log("❌ Get All Dosen Pembimbing Error :", error);
     throw new Error("Terjadi kesalahan pada server!");
   }
 }

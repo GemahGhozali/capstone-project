@@ -1,11 +1,13 @@
 import "server-only";
 
 import { prisma } from "@/libs/prisma";
-import { requireRole } from "@/libs/dal";
+import { userIsValidAndHasRole } from "@/libs/dal";
 import { checkIsBagianComplete } from "./services";
 import { LIKERT_OPTIONS, StatusPengisian } from "./utils";
 
 export async function getAllKuesioner() {
+  await userIsValidAndHasRole("Kaprodi");
+
   try {
     const kuesionerList = await prisma.kuesioner.findMany({
       select: {
@@ -38,6 +40,8 @@ export async function getAllKuesioner() {
 }
 
 export async function getKuesionerById(id: string) {
+  await userIsValidAndHasRole("Kaprodi");
+
   try {
     const kuesioner = await prisma.kuesioner.findUnique({
       where: { id },
@@ -87,7 +91,7 @@ export async function getKuesionerById(id: string) {
 }
 
 export async function getKuesionerListForMahasiswa() {
-  const { userId: mahasiswaId } = await requireRole("Mahasiswa");
+  const { id: mahasiswaId } = await userIsValidAndHasRole("Mahasiswa");
 
   try {
     const kuesionerList = await prisma.kuesioner.findMany({
@@ -135,13 +139,13 @@ export async function getKuesionerListForMahasiswa() {
       };
     });
   } catch (error) {
-    console.log("❌ Get Kuesioner List By Mahasiswa Error :", error);
+    console.log("❌ Get Kuesioner List For Mahasiswa Error :", error);
     throw new Error("Terjadi kesalahan pada server!");
   }
 }
 
 export async function getKuesionerWizard(kuesionerId: string) {
-  const { userId: mahasiswaId } = await requireRole("Mahasiswa");
+  const { id: mahasiswaId } = await userIsValidAndHasRole("Mahasiswa");
 
   try {
     const [kuesioner, kuesionerResponse] = await Promise.all([
@@ -231,7 +235,7 @@ export async function getKuesionerWizard(kuesionerId: string) {
 }
 
 export async function getAllKuesionerRespondent(kuesionerId: string) {
-  await requireRole("Kaprodi");
+  await userIsValidAndHasRole("Kaprodi");
 
   try {
     const kuesioner = await prisma.kuesioner.findUnique({
@@ -269,7 +273,7 @@ export async function getAllKuesionerRespondent(kuesionerId: string) {
 }
 
 export async function getKuesionerRespondentExportData(kuesionerId: string) {
-  await requireRole("Kaprodi");
+  await userIsValidAndHasRole("Kaprodi");
 
   try {
     const kuesioner = await prisma.kuesioner.findUnique({
@@ -344,13 +348,13 @@ export async function getKuesionerRespondentExportData(kuesionerId: string) {
       periode: kuesioner.periode,
     };
   } catch (error) {
-    console.log("❌ Get Export Kuesioner Respondent Error :", error);
+    console.log("❌ Get Kuesioner Respondent Export Data Error :", error);
     throw new Error("Terjadi kesalahan pada server!");
   }
 }
 
 export async function getKuesionerStatistic(kuesionerId: string) {
-  await requireRole("Kaprodi");
+  await userIsValidAndHasRole("Kaprodi");
 
   try {
     const [kuesioner, distribusiLikert, jawabanEsai] = await Promise.all([
@@ -477,13 +481,13 @@ export async function getKuesionerStatistic(kuesionerId: string) {
       bagian,
     };
   } catch (error) {
-    console.log("❌ Get Analisis Jawaban Kuesioner Error :", error);
+    console.log("❌ Get Kuesioner Statistic Error :", error);
     throw new Error("Terjadi kesalahan pada server!");
   }
 }
 
 export async function getResponKuesionerDetail(kuesionerId: string, responId: string) {
-  await requireRole("Kaprodi");
+  await userIsValidAndHasRole("Kaprodi");
 
   try {
     const [kuesioner, kuesionerResponse] = await Promise.all([

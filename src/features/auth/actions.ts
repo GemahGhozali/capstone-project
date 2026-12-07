@@ -14,11 +14,11 @@ import { prisma } from "@/libs/prisma";
 import { maskEmail } from "@/utils/mask-email";
 import { sendEmail } from "@/libs/nodemailer";
 import { formatZodError } from "@/utils/format-zod-error";
-import { requireSession } from "@/libs/dal";
 import { ActionResponse, Role } from "@/types";
 import { deleteSession, createSession } from "@/libs/session";
 import { comparePassword, hashPassword } from "@/libs/bcrypt";
 import { deleteFile, uploadFileOptional } from "@/utils/file";
+import { requireSession, userIsValidAndHasRole } from "@/libs/dal";
 import { LoginInput, ResetAccountInput, ForgotPasswordInput, ResetPasswordInput, UpdateUserAccountInput } from "./schemas";
 import { LoginSchema, ResetAccountSchema, ForgotPasswordSchema, ResetPasswordSchema, UpdateUserAccountSchema } from "./schemas";
 
@@ -233,8 +233,6 @@ export async function switchRole(role: Role): Promise<ActionResponse> {
 }
 
 export async function updateUserAccount(data: UpdateUserAccountInput): Promise<ActionResponse> {
-  const session = await requireSession();
-
   const parsed = UpdateUserAccountSchema.safeParse(data);
 
   if (!parsed.success) {
@@ -244,9 +242,11 @@ export async function updateUserAccount(data: UpdateUserAccountInput): Promise<A
   const { fotoProfil, namaLengkap, alamatEmail, password } = parsed.data;
 
   try {
+    const { id: userId } = await userIsValidAndHasRole("Mahasiswa", "Dosen Capstone Project", "Dosen Pembimbing", "Kaprodi");
+
     // Validasi 1 : Cek apakah akun user ditemukan
     const existingUser = await prisma.user.findUnique({
-      where: { id: session.userId },
+      where: { id: userId },
       select: {
         id: true,
         password: true,
@@ -261,7 +261,7 @@ export async function updateUserAccount(data: UpdateUserAccountInput): Promise<A
     }
 
     // Validasi 2 : Cek apakah alamat email sudah dipakai user lain
-    const emailInUsed = await verifyEmailAvailability(alamatEmail, session.userId);
+    const emailInUsed = await verifyEmailAvailability(alamatEmail, userId);
 
     if (emailInUsed) {
       return {
@@ -296,7 +296,7 @@ export async function updateUserAccount(data: UpdateUserAccountInput): Promise<A
         const finalPassword = password ? await hashPassword(password) : existingUser.password;
 
         await transaction.user.update({
-          where: { id: session.userId },
+          where: { id: userId },
           data: { namaLengkap, alamatEmail, password: finalPassword, fotoProfil: finalProfilePhotoPath },
         });
       })

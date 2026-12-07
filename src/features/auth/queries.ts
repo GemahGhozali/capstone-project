@@ -2,8 +2,7 @@ import "server-only";
 
 import crypto from "crypto";
 import { prisma } from "@/libs/prisma";
-import { redirect } from "next/navigation";
-import { requireSession } from "@/libs/dal";
+import { userIsValidAndHasRole } from "@/libs/dal";
 
 export async function findUserCredentialByIdentifier(identifier: string) {
   return prisma.user.findUnique({
@@ -81,11 +80,11 @@ export async function verifyEmailAvailability(alamatEmail: string, userId: strin
 }
 
 export async function getAuthenticatedUserData() {
-  const session = await requireSession();
+  const { id } = await userIsValidAndHasRole("Mahasiswa", "Dosen Capstone Project", "Dosen Pembimbing", "Kaprodi");
 
   try {
     const user = await prisma.user.findUniqueOrThrow({
-      where: { id: session.userId, isActive: true },
+      where: { id },
       select: { id: true, identifier: true, namaLengkap: true, alamatEmail: true, fotoProfil: true },
     });
 

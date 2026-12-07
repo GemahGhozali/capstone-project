@@ -1,10 +1,10 @@
 import "server-only";
 
 import { prisma } from "@/libs/prisma";
-import { requireRole } from "@/libs/dal";
+import { userIsValidAndHasRole } from "@/libs/dal";
 
 export async function getListBimbinganMahasiswa() {
-  const { userId: mahasiswaId } = await requireRole("Mahasiswa");
+  const { id: mahasiswaId } = await userIsValidAndHasRole("Mahasiswa");
 
   try {
     return prisma.bimbingan.findMany({
@@ -21,13 +21,13 @@ export async function getListBimbinganMahasiswa() {
       },
     });
   } catch (error) {
-    console.error("❌ Get Mahasiswa Bimbingan Management Data Error :", error);
+    console.log("❌ Get List Bimbingan Mahasiswa Error :", error);
     throw new Error("Terjadi kesalahan pada server!");
   }
 }
 
 export async function getListBimbinganDosenPembimbing() {
-  const { userId: dosenId } = await requireRole("Dosen Pembimbing");
+  const { id: dosenId } = await userIsValidAndHasRole("Dosen Pembimbing");
 
   try {
     const bimbinganList = await prisma.bimbingan.findMany({
@@ -64,13 +64,13 @@ export async function getListBimbinganDosenPembimbing() {
       },
     }));
   } catch (error) {
-    console.error("❌ Get List Bimbingan Dosen Pembimbing Error :", error);
+    console.log("❌ Get List Bimbingan Dosen Pembimbing Error :", error);
     throw new Error("Terjadi kesalahan pada server!");
   }
 }
 
 export async function getMahasiswaWithBimbinganList(mahasiswaId: string) {
-  await requireRole("Kaprodi");
+  await userIsValidAndHasRole("Kaprodi");
 
   try {
     const mahasiswa = await prisma.mahasiswa.findUnique({
@@ -138,7 +138,7 @@ export async function getMahasiswaWithBimbinganList(mahasiswaId: string) {
       },
     };
   } catch (error) {
-    console.error("❌ Get Mahasiswa With Bimbingan List Error :", error);
+    console.log("❌ Get Mahasiswa With Bimbingan List Error :", error);
     throw new Error("Terjadi kesalahan pada server!");
   }
 }

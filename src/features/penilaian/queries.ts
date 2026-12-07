@@ -1,9 +1,11 @@
 import "server-only";
 
 import { prisma } from "@/libs/prisma";
-import { requireRole } from "@/libs/dal";
+import { userIsValidAndHasRole } from "@/libs/dal";
 
 export async function getAllPenilaianMahasiswa() {
+  await userIsValidAndHasRole("Kaprodi");
+
   try {
     const mahasiswaList = await prisma.mahasiswa.findMany({
       where: { status: { in: ["Aktif", "Tuntas"] } },
@@ -35,13 +37,13 @@ export async function getAllPenilaianMahasiswa() {
       };
     });
   } catch (error) {
-    console.log("❌ Get List Penilaian Mahasiswa Error :", error);
+    console.log("❌ Get All Penilaian Mahasiswa Error :", error);
     throw new Error("Terjadi kesalahan pada server!");
   }
 }
 
 export async function getPenilaianAuthenticatedMahasiswa() {
-  const { userId: mahasiswaId } = await requireRole("Mahasiswa");
+  const { id: mahasiswaId } = await userIsValidAndHasRole("Mahasiswa");
 
   try {
     const [penilaian, responSelesai] = await Promise.all([
@@ -57,7 +59,7 @@ export async function getPenilaianAuthenticatedMahasiswa() {
 
     return { nilai: penilaian?.nilai ?? null, hasFilledKuesioner: responSelesai !== null };
   } catch (error) {
-    console.log("❌ Get Penilaian Mahasiswa Error :", error);
+    console.log("❌ Get Penilaian Authenticated Mahasiswa Error :", error);
     throw new Error("Terjadi kesalahan pada server!");
   }
 }

@@ -1,10 +1,10 @@
 import "server-only";
 
 import { prisma } from "@/libs/prisma";
-import { requireRole } from "@/libs/dal";
+import { requireRole, userIsValidAndHasRole } from "@/libs/dal";
 import { checkTeamCompleteness } from "./services";
 import { getAuthenticatedUserData } from "../auth/queries";
-import { KategoriCapstone, PeranAnggotaTim, StatusMahasiswa, StatusPersetujuan } from "@/generated/prisma/enums";
+import { KategoriCapstone, PeranAnggotaTim, StatusPersetujuan } from "@/generated/prisma/enums";
 
 interface SearchInvitableMahasiswa {
   query: string;
@@ -79,9 +79,9 @@ export async function searchInvitableMahasiswa({ query, authenticatedMahasiswaId
 export async function getMahasiswaTeamManagementData() {
   requireRole("Mahasiswa");
 
-  try {
-    const mahasiswa = await getAuthenticatedUserData();
+  const mahasiswa = await getAuthenticatedUserData();
 
+  try {
     const mahasiswaMembership = await prisma.anggotaTim.findUnique({
       where: { mahasiswaId: mahasiswa.id },
       select: {
@@ -177,7 +177,7 @@ export async function getMahasiswaTeamManagementData() {
 }
 
 export async function getAllTeam() {
-  await requireRole("Kaprodi");
+  await userIsValidAndHasRole("Kaprodi");
 
   try {
     const allTeam = await prisma.tim.findMany({
@@ -201,13 +201,13 @@ export async function getAllTeam() {
       jumlahAnggota: tim.anggotaTim.length,
     }));
   } catch (error) {
-    console.error("❌ Get All Team Error :", error);
+    console.log("❌ Get All Team Error :", error);
     throw new Error("Terjadi kesalahan pada server!");
   }
 }
 
 export async function getTeamById(id: string) {
-  await requireRole("Kaprodi");
+  await userIsValidAndHasRole("Kaprodi");
 
   try {
     const team = await prisma.tim.findUnique({
@@ -258,7 +258,7 @@ export async function getTeamById(id: string) {
       })),
     };
   } catch (error) {
-    console.error("❌ Get Team By Id Error :", error);
+    console.log("❌ Get Team By ID Error :", error);
     throw new Error("Terjadi kesalahan pada server!");
   }
 }

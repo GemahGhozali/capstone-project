@@ -1,19 +1,19 @@
 import "server-only";
 
 import { prisma } from "@/libs/prisma";
-import { requireRole } from "@/libs/dal";
 import { StatusResume } from "@/generated/prisma/enums";
+import { userIsValidAndHasRole } from "@/libs/dal";
 
 export async function getAllResume(status?: StatusResume[]) {
-  const session = await requireRole("Dosen Pembimbing", "Kaprodi");
+  const { id: userId, currentRole } = await userIsValidAndHasRole("Dosen Pembimbing", "Kaprodi");
 
   try {
-    const isDosenPembimbing = session.currentRole === "Dosen Pembimbing";
+    const isDosenPembimbing = currentRole === "Dosen Pembimbing";
 
     const allResume = await prisma.resume.findMany({
       where: {
-        ...(isDosenPembimbing && { dosenId: session.userId, status: { not: "Arsip" } }),
-        ...(status?.length && { AND: [{ status: { in: status } }] }),
+        ...(isDosenPembimbing && { dosenId: userId, status: { not: "Arsip" } }),
+        ...(status?.length && { status: { in: status } }),
       },
       orderBy: { mahasiswa: { nim: "asc" } },
       select: {
@@ -61,21 +61,21 @@ export async function getAllResume(status?: StatusResume[]) {
       dosenPembimbing: resume.dosen?.user.namaLengkap,
     }));
   } catch (error) {
-    console.error("❌ Get All Resume Error :", error);
+    console.log("❌ Get All Resume Error :", error);
     throw new Error("Terjadi kesalahan pada server!");
   }
 }
 
 export async function getResumeById(id: string) {
-  const session = await requireRole("Dosen Pembimbing", "Kaprodi");
+  const { id: userId, currentRole } = await userIsValidAndHasRole("Dosen Pembimbing", "Kaprodi");
 
   try {
-    const isDosenPembimbing = session.currentRole === "Dosen Pembimbing";
+    const isDosenPembimbing = currentRole === "Dosen Pembimbing";
 
     const resume = await prisma.resume.findUnique({
       where: {
         id,
-        ...(isDosenPembimbing && { dosenId: session.userId, status: { not: "Arsip" } }),
+        ...(isDosenPembimbing && { dosenId: userId, status: { not: "Arsip" } }),
       },
       select: {
         id: true,
@@ -192,17 +192,17 @@ export async function getResumeById(id: string) {
       },
     };
   } catch (error) {
-    console.error("❌ Get Resume By Id Error :", error);
+    console.log("❌ Get Resume By ID Error :", error);
     throw new Error("Terjadi kesalahan pada server!");
   }
 }
 
 export async function getMahasiswaResumeManagementData() {
-  const session = await requireRole("Mahasiswa");
+  const { id: mahasiswaId } = await userIsValidAndHasRole("Mahasiswa");
 
   try {
     const mahasiswa = await prisma.mahasiswa.findFirst({
-      where: { id: session.userId },
+      where: { id: mahasiswaId },
       select: {
         anggotaTim: {
           select: {
@@ -310,7 +310,7 @@ export async function getMahasiswaResumeManagementData() {
 }
 
 export async function getAuthenticatedMahasiswaResume() {
-  const { userId: mahasiswaId } = await requireRole("Mahasiswa");
+  const { id: mahasiswaId } = await userIsValidAndHasRole("Mahasiswa");
 
   try {
     const mahasiswa = await prisma.mahasiswa.findUnique({
@@ -320,7 +320,7 @@ export async function getAuthenticatedMahasiswaResume() {
 
     return mahasiswa?.resume;
   } catch (error) {
-    console.log("❌ Get Eligibilitas Kuesioner Error :", error);
+    console.log("❌ Get Authenticated Mahasiswa Resume Error :", error);
     throw new Error("Terjadi kesalahan pada server!");
   }
 }

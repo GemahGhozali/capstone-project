@@ -1,19 +1,19 @@
 import "server-only";
 
 import { prisma } from "@/libs/prisma";
-import { requireRole } from "@/libs/dal";
 import { StatusProposal } from "@/generated/prisma/enums";
+import { userIsValidAndHasRole } from "@/libs/dal";
 
 export async function getAllProposal(status?: StatusProposal[]) {
-  const session = await requireRole("Dosen Capstone Project", "Kaprodi");
+  const { currentRole } = await userIsValidAndHasRole("Dosen Capstone Project", "Kaprodi");
 
   try {
-    const isDosenCapstone = session.currentRole === "Dosen Capstone Project";
+    const isDosenCapstoneProject = currentRole === "Dosen Capstone Project";
 
     const allProposal = await prisma.proposal.findMany({
       where: {
-        ...(isDosenCapstone && { status: { not: "Arsip" } }),
-        ...(status?.length && { AND: [{ status: { in: status } }] }),
+        ...(isDosenCapstoneProject && { status: { not: "Arsip" } }),
+        ...(status?.length && { status: { in: status } }),
       },
       orderBy: { createdAt: "desc" },
       select: {
@@ -39,22 +39,21 @@ export async function getAllProposal(status?: StatusProposal[]) {
       tanggalPengajuan: proposal.createdAt,
     }));
   } catch (error) {
-    console.error("❌ Get All Proposal Error :", error);
+    console.log("❌ Get All Proposal Error :", error);
     throw new Error("Terjadi kesalahan pada server!");
   }
 }
 
 export async function getProposalById(id: string) {
-  const session = await requireRole("Dosen Capstone Project", "Kaprodi");
+  const { currentRole } = await userIsValidAndHasRole("Dosen Capstone Project", "Kaprodi");
 
   try {
-    // Dosen Capstone hanya melihat proposal yang belum diarsipkan
-    const isDosenCapstone = session.currentRole === "Dosen Capstone Project";
+    const isDosenCapstoneProject = currentRole === "Dosen Capstone Project";
 
     const proposal = await prisma.proposal.findUnique({
       where: {
         id,
-        ...(isDosenCapstone && { status: { not: "Arsip" } }),
+        ...(isDosenCapstoneProject && { status: { not: "Arsip" } }),
       },
       select: {
         id: true,
@@ -141,17 +140,17 @@ export async function getProposalById(id: string) {
       })),
     };
   } catch (error) {
-    console.error("❌ Get Proposal By Id Error :", error);
+    console.log("❌ Get Proposal By ID Error :", error);
     throw new Error("Terjadi kesalahan pada server!");
   }
 }
 
 export async function getMahasiswaProposalManagementData() {
-  const session = await requireRole("Mahasiswa");
+  const { id: mahasiswaId } = await userIsValidAndHasRole("Mahasiswa");
 
   try {
     const mahasiswaMembership = await prisma.anggotaTim.findUnique({
-      where: { mahasiswaId: session.userId },
+      where: { mahasiswaId },
       select: {
         peran: true,
         tim: {

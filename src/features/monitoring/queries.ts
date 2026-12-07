@@ -1,12 +1,12 @@
 import "server-only";
 
 import { prisma } from "@/libs/prisma";
-import { requireRole } from "@/libs/dal";
-import { EntityLog, StatusProposal } from "@/generated/prisma/enums";
+import { userIsValidAndHasRole } from "@/libs/dal";
 import { CapstoneProjectProgress } from "./types";
+import { EntityLog, StatusProposal } from "@/generated/prisma/enums";
 
 export async function getDosenCapstoneProjectDashboardOverview() {
-  await requireRole("Dosen Capstone Project");
+  await userIsValidAndHasRole("Dosen Capstone Project");
 
   try {
     const [proposalGroups, totalProposal, totalTim, proposalTerbaru] = await Promise.all([
@@ -70,13 +70,13 @@ export async function getDosenCapstoneProjectDashboardOverview() {
       })),
     };
   } catch (error) {
-    console.error("❌ Get Proposal Monitoring Overview Error :", error);
+    console.log("❌ Get Proposal Monitoring Overview Error :", error);
     throw new Error("Terjadi kesalahan pada server!");
   }
 }
 
 export async function getDosenPembimbingDashboardOverview() {
-  const { userId: dosenId } = await requireRole("Dosen Pembimbing");
+  const { id: dosenId } = await userIsValidAndHasRole("Dosen Pembimbing");
 
   try {
     const [bimbinganMenunggu, resumeTerbaru, totalMahasiswaDisetujui, totalResumeMenunggu] = await Promise.all([
@@ -144,13 +144,13 @@ export async function getDosenPembimbingDashboardOverview() {
       })),
     };
   } catch (error) {
-    console.error("❌ Get Dosen Pembimbing Dashboard Overview Error :", error);
+    console.log("❌ Get Dosen Pembimbing Dashboard Overview Error :", error);
     throw new Error("Terjadi kesalahan pada server!");
   }
 }
 
 export async function getKaprodiDashboardOverview() {
-  await requireRole("Kaprodi");
+  await userIsValidAndHasRole("Kaprodi");
 
   try {
     const [totalMahasiswa, totalDosenAktif, totalTimAktif, totalProposal, totalResume] = await prisma.$transaction([
@@ -177,13 +177,13 @@ export async function getKaprodiDashboardOverview() {
 
     return { totalMahasiswa, totalDosenAktif, totalTimAktif, totalProposal, totalResume };
   } catch (error) {
-    console.error("❌ Get Kaprodi Dashboard Overview Error :", error);
+    console.log("❌ Get Kaprodi Dashboard Overview Error :", error);
     throw new Error("Terjadi kesalahan pada server!");
   }
 }
 
 export async function getMahasiswaCapstoneProjectProgress(mahasiswaId: string): Promise<CapstoneProjectProgress> {
-  await requireRole("Mahasiswa", "Kaprodi");
+  await userIsValidAndHasRole("Mahasiswa", "Kaprodi");
 
   try {
     const mahasiswaProfile = await prisma.mahasiswa.findUnique({
@@ -228,13 +228,13 @@ export async function getMahasiswaCapstoneProjectProgress(mahasiswaId: string): 
 
     return { statusTim, statusProposal, statusResume };
   } catch (error) {
-    console.error("❌ Get Mahasiswa Capstone Project Progress Error :", error);
+    console.log("❌ Get Mahasiswa Capstone Project Progress Error :", error);
     throw new Error("Terjadi kesalahan pada server!");
   }
 }
 
 export async function getAllMahasiswaCapstoneProjectProgress() {
-  await requireRole("Kaprodi");
+  await userIsValidAndHasRole("Kaprodi");
 
   try {
     const mahasiswaList = await prisma.mahasiswa.findMany({
@@ -306,7 +306,7 @@ export async function getAllMahasiswaCapstoneProjectProgress() {
       };
     });
   } catch (error) {
-    console.error("❌ Get All Mahasiswa Capstone Project Progress Error :", error);
+    console.log("❌ Get All Mahasiswa Capstone Project Progress Error :", error);
     throw new Error("Terjadi kesalahan pada server!");
   }
 }
@@ -322,7 +322,7 @@ async function fetchEntityLogs(entity: EntityLog, entityId?: string) {
 }
 
 export async function getMahasiswaActivityLog(mahasiswaId: string) {
-  await requireRole("Kaprodi");
+  await userIsValidAndHasRole("Kaprodi");
 
   try {
     const mahasiswa = await prisma.mahasiswa.findUnique({
@@ -362,13 +362,13 @@ export async function getMahasiswaActivityLog(mahasiswaId: string) {
 
     return { tim, proposal, resume };
   } catch (error) {
-    console.error("❌ Get Mahasiswa Activity Log Error :", error);
+    console.log("❌ Get Mahasiswa Activity Log Error :", error);
     throw new Error("Terjadi kesalahan pada server!");
   }
 }
 
 export async function getAllBimbinganMahasiswaMonitoring() {
-  await requireRole("Kaprodi");
+  await userIsValidAndHasRole("Kaprodi");
 
   try {
     const mahasiswaList = await prisma.mahasiswa.findMany({
@@ -418,7 +418,7 @@ export async function getAllBimbinganMahasiswaMonitoring() {
       totalBimbinganTerverifikasi: mahasiswa._count.bimbingan,
     }));
   } catch (error) {
-    console.error("❌ Get All Bimbingan Mahasiswa Monitoring Error :", error);
+    console.log("❌ Get All Bimbingan Mahasiswa Monitoring Error :", error);
     throw new Error("Terjadi kesalahan pada server!");
   }
 }

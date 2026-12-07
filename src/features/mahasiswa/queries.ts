@@ -2,6 +2,7 @@ import "server-only";
 
 import { prisma } from "@/libs/prisma";
 import { StatusMahasiswa } from "@/generated/prisma/enums";
+import { userIsValidAndHasRole } from "@/libs/dal";
 
 interface GetAllMahasiswaFilter {
   status?: StatusMahasiswa[];
@@ -9,8 +10,10 @@ interface GetAllMahasiswaFilter {
 }
 
 export async function getAllMahasiswa({ status, kelasId }: GetAllMahasiswaFilter = {}) {
+  await userIsValidAndHasRole("Kaprodi");
+
   try {
-    const allMahasiswa = await prisma.mahasiswa.findMany({
+    const mahasiswaList = await prisma.mahasiswa.findMany({
       where: {
         ...(status?.length && { status: { in: status } }),
         ...(kelasId && { kelasId }),
@@ -32,7 +35,7 @@ export async function getAllMahasiswa({ status, kelasId }: GetAllMahasiswaFilter
       },
     });
 
-    return allMahasiswa.map((mahasiswa) => {
+    return mahasiswaList.map((mahasiswa) => {
       const { user: account } = mahasiswa;
 
       return {
@@ -45,12 +48,14 @@ export async function getAllMahasiswa({ status, kelasId }: GetAllMahasiswaFilter
       };
     });
   } catch (error) {
-    console.error("❌ Get All Mahasiswa Error :", error);
+    console.log("❌ Get All Mahasiswa Error :", error);
     throw new Error("Terjadi kesalahan pada server!");
   }
 }
 
 export async function getMahasiswaById(id: string) {
+  await userIsValidAndHasRole("Kaprodi");
+
   try {
     const user = await prisma.user.findUnique({
       where: { id },
@@ -89,7 +94,7 @@ export async function getMahasiswaById(id: string) {
       alamatEmail: user.alamatEmail,
     };
   } catch (error) {
-    console.error("❌ Get Mahasiswa By ID Error :", error);
+    console.log("❌ Get Mahasiswa By ID Error :", error);
     throw new Error("Terjadi kesalahan pada server!");
   }
 }
