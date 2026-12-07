@@ -3,6 +3,7 @@
 import { prisma } from "@/libs/prisma";
 import { formatZodError } from "@/utils/format-zod-error";
 import { ActionResponse } from "@/types";
+import { unstable_rethrow } from "next/navigation";
 import { userIsValidAndHasRole } from "@/libs/dal";
 import { ImportPenilaianResult, PenilaianImportColumn } from "./types";
 import { applyPenilaianImport, preparePenilaianImportRows } from "./services";
@@ -52,6 +53,7 @@ export async function setPenilaianMahasiswa(data: PenilaianInput): Promise<Actio
     return { success: true, message: "Nilai mahasiswa berhasil disimpan!" };
   } catch (error) {
     console.log("❌ Set Penilaian Error :", error);
+    unstable_rethrow(error);
     return { success: false, message: "Terjadi kesalahan pada server!" };
   }
 }
@@ -78,6 +80,7 @@ export async function deletePenilaianMahasiswa(mahasiswaId: string): Promise<Act
     return { success: true, message: "Nilai mahasiswa berhasil dibatalkan!" };
   } catch (error) {
     console.log("❌ Batal Penilaian Error :", error);
+    unstable_rethrow(error);
     return { success: false, message: "Terjadi kesalahan pada server!" };
   }
 }
@@ -112,7 +115,7 @@ export async function importPenilaian(data: ImportPenilaianInput): Promise<Actio
       rows = await readExcelSheet(file);
     } catch (error) {
       if (error instanceof ExcelReadError) {
-        console.error("❌ Import Penilaian Error :", error);
+        console.log("❌ Import Penilaian Error :", error);
         return { success: false, message: error.message };
       }
 
@@ -160,6 +163,7 @@ export async function importPenilaian(data: ImportPenilaianInput): Promise<Actio
     return { success: true, message: `${rowsToApply.length} mahasiswa berhasil dinilai!` };
   } catch (error) {
     console.log("❌ Import Penilaian Error :", error);
+    unstable_rethrow(error);
     return { success: false, message: "Terjadi kesalahan pada server!" };
   }
 }

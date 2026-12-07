@@ -11,6 +11,7 @@ import {
 import { prisma } from "@/libs/prisma";
 import { formatZodError } from "@/utils/format-zod-error";
 import { ActionResponse } from "@/types";
+import { unstable_rethrow } from "next/navigation";
 import { userIsValidAndHasRole } from "@/libs/dal";
 import { BagianInput, KuesionerInput, PertanyaanInput, BagianJawabanInput } from "./schemas";
 import { BagianSchema, KuesionerSchema, PertanyaanSchema, BagianJawabanSchema } from "./schemas";
@@ -32,6 +33,7 @@ export async function createKuesioner(data: KuesionerInput): Promise<ActionRespo
     return { success: true, message: "Kuesioner berhasil dibuat!", data: { id: kuesioner.id } };
   } catch (error) {
     console.log("❌ Create Kuesioner Error :", error);
+    unstable_rethrow(error);
     return { success: false, message: "Terjadi kesalahan pada server!" };
   }
 }
@@ -63,6 +65,7 @@ export async function updateKuesioner(id: string, data: KuesionerInput): Promise
     return { success: true, message: "Kuesioner berhasil diperbaharui!", data: { id } };
   } catch (error) {
     console.log("❌ Update Kuesioner Error :", error);
+    unstable_rethrow(error);
     return { success: false, message: "Terjadi kesalahan pada server!" };
   }
 }
@@ -86,6 +89,7 @@ export async function deleteKuesioner(id: string): Promise<ActionResponse> {
     return { success: true, message: "Kuesioner berhasil dihapus!" };
   } catch (error) {
     console.log("❌ Delete Kuesioner Error :", error);
+    unstable_rethrow(error);
     return { success: false, message: "Terjadi kesalahan pada server!" };
   }
 }
@@ -123,6 +127,7 @@ export async function addBagian(kuesionerId: string, data: BagianInput): Promise
     return { success: true, message: "Bagian berhasil ditambahkan!" };
   } catch (error) {
     console.log("❌ Add Bagian Error :", error);
+    unstable_rethrow(error);
     return { success: false, message: "Terjadi kesalahan pada server!" };
   }
 }
@@ -157,6 +162,7 @@ export async function updateBagian(bagianId: string, data: BagianInput): Promise
     return { success: true, message: "Bagian berhasil diperbaharui!" };
   } catch (error) {
     console.log("❌ Update Bagian Error :", error);
+    unstable_rethrow(error);
     return { success: false, message: "Terjadi kesalahan pada server!" };
   }
 }
@@ -183,6 +189,7 @@ export async function deleteBagian(bagianId: string): Promise<ActionResponse> {
     return { success: true, message: "Bagian berhasil dihapus!" };
   } catch (error) {
     console.log("❌ Delete Bagian Error :", error);
+    unstable_rethrow(error);
     return { success: false, message: "Terjadi kesalahan pada server!" };
   }
 }
@@ -223,6 +230,7 @@ export async function addPertanyaan(bagianId: string, data: PertanyaanInput): Pr
     return { success: true, message: "Pertanyaan berhasil ditambahkan!" };
   } catch (error) {
     console.log("❌ Add Pertanyaan Error :", error);
+    unstable_rethrow(error);
     return { success: false, message: "Terjadi kesalahan pada server!" };
   }
 }
@@ -257,6 +265,7 @@ export async function updatePertanyaan(pertanyaanId: string, data: PertanyaanInp
     return { success: true, message: "Pertanyaan berhasil diperbaharui!" };
   } catch (error) {
     console.log("❌ Update Pertanyaan Error :", error);
+    unstable_rethrow(error);
     return { success: false, message: "Terjadi kesalahan pada server!" };
   }
 }
@@ -283,6 +292,7 @@ export async function deletePertanyaan(pertanyaanId: string): Promise<ActionResp
     return { success: true, message: "Pertanyaan berhasil dihapus!" };
   } catch (error) {
     console.log("❌ Delete Pertanyaan Error :", error);
+    unstable_rethrow(error);
     return { success: false, message: "Terjadi kesalahan pada server!" };
   }
 }
@@ -324,6 +334,7 @@ export async function publishKuesioner(id: string): Promise<ActionResponse> {
     return { success: true, message: "Kuesioner berhasil dipublish!" };
   } catch (error) {
     console.log("❌ Publish Kuesioner Error :", error);
+    unstable_rethrow(error);
     return { success: false, message: "Terjadi kesalahan pada server!" };
   }
 }
@@ -347,6 +358,7 @@ export async function closeKuesioner(id: string): Promise<ActionResponse> {
     return { success: true, message: "Kuesioner berhasil ditutup!" };
   } catch (error) {
     console.log("❌ Close Kuesioner Error :", error);
+    unstable_rethrow(error);
     return { success: false, message: "Terjadi kesalahan pada server!" };
   }
 }
@@ -404,6 +416,7 @@ export async function duplicateKuesioner(id: string): Promise<ActionResponse> {
     return { success: true, message: "Kuesioner berhasil diduplikat!" };
   } catch (error) {
     console.log("❌ Duplicate Kuesioner Error :", error);
+    unstable_rethrow(error);
     return { success: false, message: "Terjadi kesalahan pada server!" };
   }
 }
@@ -492,6 +505,7 @@ export async function saveBagianJawaban(kuesionerId: string, data: BagianJawaban
     return { success: true, message: "Jawaban bagian berhasil disimpan!", data: { isBagianComplete } };
   } catch (error) {
     console.log("❌ Save Bagian Jawaban Error :", error);
+    unstable_rethrow(error);
     return { success: false, message: "Terjadi kesalahan pada server!" };
   }
 }
@@ -541,6 +555,7 @@ export async function submitKuesioner(kuesionerId: string): Promise<ActionRespon
     return { success: true, message: "Jawaban kuesioner berhasil dikirim!" };
   } catch (error) {
     console.log("❌ Submit Kuesioner Error :", error);
+    unstable_rethrow(error);
     return { success: false, message: "Terjadi kesalahan pada server!" };
   }
 }

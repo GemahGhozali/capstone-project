@@ -16,6 +16,7 @@ import { hashPassword } from "@/libs/bcrypt";
 import { formatZodError } from "@/utils/format-zod-error";
 import { ActionResponse } from "@/types";
 import { StatusMahasiswa } from "@/generated/prisma/enums";
+import { unstable_rethrow } from "next/navigation";
 import { userIsValidAndHasRole } from "@/libs/dal";
 import { deleteFile, uploadFileOptional } from "@/utils/file";
 import { ImportMahasiswaResult, MahasiswaImportColumn } from "./types";
@@ -107,6 +108,7 @@ export async function createMahasiswa(data: CreateMahasiswaInput): Promise<Actio
     return { success: true, message: "Mahasiswa berhasil ditambahkan!" };
   } catch (error) {
     console.log("❌ Create Mahasiswa Error :", error);
+    unstable_rethrow(error);
     return { success: false, message: "Terjadi kesalahan pada server!" };
   }
 }
@@ -222,6 +224,7 @@ export async function updateMahasiswa(id: string, data: UpdateMahasiswaInput): P
     return { success: true, message: "Mahasiswa berhasil diperbaharui!" };
   } catch (error) {
     console.log("❌ Update Mahasiswa Error :", error);
+    unstable_rethrow(error);
     return { success: false, message: "Terjadi kesalahan pada server!" };
   }
 }
@@ -251,6 +254,7 @@ export async function deleteMahasiswa(id: string): Promise<ActionResponse> {
     return { success: true, message: "Mahasiswa berhasil dihapus!" };
   } catch (error) {
     console.log("❌ Delete Mahasiswa Error :", error);
+    unstable_rethrow(error);
     return { success: false, message: "Terjadi kesalahan pada server!" };
   }
 }
@@ -316,6 +320,7 @@ export async function bulkUpdateStatusMahasiswa(ids: string[], status: StatusMah
     return { success: true, message: `${validIds.length} mahasiswa berhasil diubah statusnya!` };
   } catch (error) {
     console.log("❌ Bulk Update Status Mahasiswa Error :", error);
+    unstable_rethrow(error);
     return { success: false, message: "Terjadi kesalahan pada server!" };
   }
 }
@@ -351,6 +356,7 @@ export async function bulkDeleteMahasiswa(ids: string[]): Promise<ActionResponse
     return { success: true, message: `${users.length} mahasiswa berhasil dihapus!` };
   } catch (error) {
     console.log("❌ Bulk Delete Mahasiswa Error :", error);
+    unstable_rethrow(error);
     return { success: false, message: "Terjadi kesalahan pada server!" };
   }
 }
@@ -387,7 +393,7 @@ export async function importMahasiswa(data: ImportMahasiswaInput): Promise<Actio
       rows = await readExcelSheet(file);
     } catch (error) {
       if (error instanceof ExcelReadError) {
-        console.error("❌ Import Mahasiswa Error :", error);
+        console.log("❌ Import Mahasiswa Error :", error);
         return { success: false, message: error.message };
       }
 
@@ -439,6 +445,7 @@ export async function importMahasiswa(data: ImportMahasiswaInput): Promise<Actio
     return { success: true, message: `${rowsToCreate.length} mahasiswa berhasil diimpor!` };
   } catch (error) {
     console.log("❌ Import Mahasiswa Error :", error);
+    unstable_rethrow(error);
     return { success: false, message: "Terjadi kesalahan pada server!" };
   }
 }

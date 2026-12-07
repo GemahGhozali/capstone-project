@@ -3,6 +3,7 @@
 import { prisma } from "@/libs/prisma";
 import { ActionResponse } from "@/types";
 import { formatZodError } from "@/utils/format-zod-error";
+import { unstable_rethrow } from "next/navigation";
 import { userIsValidAndHasRole } from "@/libs/dal";
 import { PeranAnggotaTim, StatusPersetujuan } from "@/generated/prisma/enums";
 import { BulkArchiveTimSchema, BulkUnarchiveTimSchema, TeamInput, TeamSchema } from "./schemas";
@@ -111,6 +112,7 @@ export async function createTeam(data: TeamInput): Promise<ActionResponse> {
     return { success: true, message: "Pembuatan tim berhasil! Undangan telah dikirim ke anggota." };
   } catch (error) {
     console.log("❌ Create Team Error :", error);
+    unstable_rethrow(error);
     return { success: false, message: "Terjadi kesalahan pada server!" };
   }
 }
@@ -303,6 +305,7 @@ export async function updateTeam(id: string, data: TeamInput): Promise<ActionRes
     return { success: true, message: "Tim berhasil diperbaharui!" };
   } catch (error) {
     console.log("❌ Update Team Error :", error);
+    unstable_rethrow(error);
     return { success: false, message: "Terjadi kesalahan pada server!" };
   }
 }
@@ -349,6 +352,7 @@ export async function acceptTeamInvitation(): Promise<ActionResponse> {
     return { success: true, message: "Undangan tim berhasil diterima!" };
   } catch (error) {
     console.log("❌ Accept Team Invitation Error :", error);
+    unstable_rethrow(error);
     return { success: false, message: "Terjadi kesalahan pada server!" };
   }
 }
@@ -394,6 +398,7 @@ export async function rejectTeamInvitation(): Promise<ActionResponse> {
     return { success: true, message: "Undangan tim berhasil ditolak!" };
   } catch (error) {
     console.log("❌ Reject Team Invitation Error :", error);
+    unstable_rethrow(error);
     return { success: false, message: "Terjadi kesalahan pada server!" };
   }
 }
@@ -421,6 +426,7 @@ export async function archiveTim(id: string): Promise<ActionResponse> {
     return { success: true, message: "Tim berhasil diarsipkan!" };
   } catch (error) {
     console.log("❌ Archive Team Error :", error);
+    unstable_rethrow(error);
     return { success: false, message: "Terjadi kesalahan pada server!" };
   }
 }
@@ -448,6 +454,7 @@ export async function unarchiveTim(id: string): Promise<ActionResponse> {
     return { success: true, message: "Tim berhasil dikembalikan ke Aktif!" };
   } catch (error) {
     console.log("❌ Unarchive Team Error :", error);
+    unstable_rethrow(error);
     return { success: false, message: "Terjadi kesalahan pada server!" };
   }
 }
@@ -473,6 +480,7 @@ export async function bulkArchiveTim(ids: string[]): Promise<ActionResponse> {
     return { success: true, message: `${updatedTim.count} tim berhasil diarsipkan!` };
   } catch (error) {
     console.log("❌ Bulk Archive Team Error :", error);
+    unstable_rethrow(error);
     return { success: false, message: "Terjadi kesalahan pada server!" };
   }
 }
@@ -498,6 +506,7 @@ export async function bulkUnarchiveTim(ids: string[]): Promise<ActionResponse> {
     return { success: true, message: `${updatedTim.count} tim berhasil dikembalikan dari arsip!` };
   } catch (error) {
     console.log("❌ Bulk Unarchive Team Error :", error);
+    unstable_rethrow(error);
     return { success: false, message: "Terjadi kesalahan pada server!" };
   }
 }

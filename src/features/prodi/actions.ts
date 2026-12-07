@@ -3,6 +3,7 @@
 import { prisma } from "@/libs/prisma";
 import { formatZodError } from "@/utils/format-zod-error";
 import { ActionResponse } from "@/types";
+import { unstable_rethrow } from "next/navigation";
 import { userIsValidAndHasRole } from "@/libs/dal";
 import { ProdiInput, ProdiSchema } from "./schemas";
 
@@ -43,6 +44,7 @@ export async function createProdi(data: ProdiInput): Promise<ActionResponse> {
     return { success: true, message: "Prodi berhasil ditambahkan!" };
   } catch (error) {
     console.log("❌ Create Prodi Error :", error);
+    unstable_rethrow(error);
     return { success: false, message: "Terjadi kesalahan pada server!" };
   }
 }
@@ -90,6 +92,7 @@ export async function updateProdi(id: string, data: ProdiInput): Promise<ActionR
     return { success: true, message: "Prodi berhasil diperbaharui!" };
   } catch (error) {
     console.log("❌ Update Prodi Error :", error);
+    unstable_rethrow(error);
     return { success: false, message: "Terjadi kesalahan pada server!" };
   }
 }

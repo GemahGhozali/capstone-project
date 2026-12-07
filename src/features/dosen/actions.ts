@@ -5,6 +5,7 @@ import { StatusDosen } from "@/generated/prisma/enums";
 import { hashPassword } from "@/libs/bcrypt";
 import { formatZodError } from "@/utils/format-zod-error";
 import { ActionResponse } from "@/types";
+import { unstable_rethrow } from "next/navigation";
 import { userIsValidAndHasRole } from "@/libs/dal";
 import { deleteFile, uploadFileOptional } from "@/utils/file";
 import { CreateDosenInput, UpdateDosenInput } from "./schemas";
@@ -120,6 +121,7 @@ export async function createDosen(data: CreateDosenInput): Promise<ActionRespons
     return { success: true, message: "Dosen baru berhasil ditambahkan!" };
   } catch (error) {
     console.log("❌ Create Dosen Error :", error);
+    unstable_rethrow(error);
     return { success: false, message: "Terjadi kesalahan pada server!" };
   }
 }
@@ -274,6 +276,7 @@ export async function updateDosen(id: string, data: UpdateDosenInput): Promise<A
     return { success: true, message: "Dosen berhasil diperbaharui!" };
   } catch (error) {
     console.log("❌ Update Dosen Error :", error);
+    unstable_rethrow(error);
     return { success: false, message: "Terjadi kesalahan pada server!" };
   }
 }
@@ -303,6 +306,7 @@ export async function deleteDosen(id: string): Promise<ActionResponse> {
     return { success: true, message: "Dosen berhasil dihapus!" };
   } catch (error) {
     console.log("❌ Delete Dosen Error :", error);
+    unstable_rethrow(error);
     return { success: false, message: "Terjadi kesalahan pada server!" };
   }
 }
@@ -332,6 +336,7 @@ export async function bulkUpdateStatusDosen(ids: string[], status: StatusDosen):
     return { success: true, message: `${updatedUsers.count} dosen berhasil diubah statusnya!` };
   } catch (error) {
     console.log("❌ Bulk Update Status Dosen Error :", error);
+    unstable_rethrow(error);
     return { success: false, message: "Terjadi kesalahan pada server!" };
   }
 }
@@ -367,6 +372,7 @@ export async function bulkDeleteDosen(ids: string[]): Promise<ActionResponse> {
     return { success: true, message: `${users.length} dosen berhasil dihapus!` };
   } catch (error) {
     console.log("❌ Bulk Delete Dosen Error :", error);
+    unstable_rethrow(error);
     return { success: false, message: "Terjadi kesalahan pada server!" };
   }
 }

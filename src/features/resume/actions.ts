@@ -14,6 +14,7 @@ import { prisma } from "@/libs/prisma";
 import { StatusResume } from "@/generated/prisma/enums";
 import { formatZodError } from "@/utils/format-zod-error";
 import { ActionResponse } from "@/types";
+import { unstable_rethrow } from "next/navigation";
 import { userIsValidAndHasRole } from "@/libs/dal";
 import { deleteFile, uploadFile } from "@/utils/file";
 import { validateDosenPembimbing } from "@/features/dosen/services";
@@ -126,6 +127,7 @@ export async function submitResume(data: ResumeInput): Promise<ActionResponse> {
     return { success: true, message: "Resume berhasil disubmit!" };
   } catch (error) {
     console.log("❌ Submit Resume Error :", error);
+    unstable_rethrow(error);
     return { success: false, message: "Terjadi kesalahan pada server!" };
   }
 }
@@ -217,7 +219,7 @@ export async function updateResume(id: string, data: ResumeInput): Promise<Actio
             userId: mahasiswaId,
             entity: "Resume",
             entityId: resume.id,
-            pesan: `${mahasiswaName} memperbarui resume"`,
+            pesan: `${mahasiswaName} memperbaharui resume`,
           },
         });
 
@@ -256,6 +258,7 @@ export async function updateResume(id: string, data: ResumeInput): Promise<Actio
     return { success: true, message: "Resume berhasil diperbaharui!" };
   } catch (error) {
     console.log("❌ Update Resume Error :", error);
+    unstable_rethrow(error);
     return { success: false, message: "Terjadi kesalahan pada server!" };
   }
 }
@@ -338,6 +341,7 @@ export async function reviewResume(id: string, data: ReviewResumeInput): Promise
     return { success: true, message: "Resume berhasil direview!" };
   } catch (error) {
     console.log("❌ Review Resume Error :", error);
+    unstable_rethrow(error);
     return { success: false, message: "Terjadi kesalahan pada server!" };
   }
 }
@@ -364,7 +368,8 @@ export async function archiveResume(id: string): Promise<ActionResponse> {
 
     return { success: true, message: "Resume berhasil diarsipkan!" };
   } catch (error) {
-    console.log("❌ Arsip Resume Error :", error);
+    console.log("❌ Archive Resume Error :", error);
+    unstable_rethrow(error);
     return { success: false, message: "Terjadi kesalahan pada server!" };
   }
 }
@@ -398,7 +403,8 @@ export async function unarchiveResume(id: string): Promise<ActionResponse> {
 
     return { success: true, message: "Resume berhasil dikembalikan ke Aktif!" };
   } catch (error) {
-    console.log("❌ Unarsip Resume Error :", error);
+    console.log("❌ Unarchive Resume Error :", error);
+    unstable_rethrow(error);
     return { success: false, message: "Terjadi kesalahan pada server!" };
   }
 }
@@ -424,6 +430,7 @@ export async function bulkArchiveResume(ids: string[]): Promise<ActionResponse> 
     return { success: true, message: `${updatedResumes.count} resume berhasil diarsipkan!` };
   } catch (error) {
     console.log("❌ Bulk Archive Resume Error :", error);
+    unstable_rethrow(error);
     return { success: false, message: "Terjadi kesalahan pada server!" };
   }
 }
@@ -474,6 +481,7 @@ export async function bulkUnarchiveResume(ids: string[]): Promise<ActionResponse
     return { success: true, message: `${resumes.length} resume berhasil dikembalikan dari arsip!` };
   } catch (error) {
     console.log("❌ Bulk Unarchive Resume Error :", error);
+    unstable_rethrow(error);
     return { success: false, message: "Terjadi kesalahan pada server!" };
   }
 }

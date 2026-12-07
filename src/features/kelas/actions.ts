@@ -3,6 +3,7 @@
 import { prisma } from "@/libs/prisma";
 import { formatZodError } from "@/utils/format-zod-error";
 import { ActionResponse } from "@/types";
+import { unstable_rethrow } from "next/navigation";
 import { generateClassCode } from "./utils";
 import { userIsValidAndHasRole } from "@/libs/dal";
 import { KelasInput, KelasSchema } from "./schemas";
@@ -36,6 +37,7 @@ export async function createKelas(data: KelasInput): Promise<ActionResponse> {
     return { success: true, message: "Kelas berhasil ditambahkan!" };
   } catch (error) {
     console.log("❌ Create Kelas Error :", error);
+    unstable_rethrow(error);
     return { success: false, message: "Terjadi kesalahan pada server!" };
   }
 }
@@ -75,6 +77,7 @@ export async function updateKelas(id: string, data: KelasInput): Promise<ActionR
     return { success: true, message: "Kelas berhasil diperbaharui!" };
   } catch (error) {
     console.log("❌ Create Kelas Error :", error);
+    unstable_rethrow(error);
     return { success: false, message: "Terjadi kesalahan pada server!" };
   }
 }

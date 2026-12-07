@@ -14,6 +14,7 @@ import { prisma } from "@/libs/prisma";
 import { formatZodError } from "@/utils/format-zod-error";
 import { ActionResponse } from "@/types";
 import { StatusProposal } from "@/generated/prisma/enums";
+import { unstable_rethrow } from "next/navigation";
 import { userIsValidAndHasRole } from "@/libs/dal";
 import { deleteFile, uploadFile } from "@/utils/file";
 
@@ -111,6 +112,7 @@ export async function submitProposal(data: ProposalInput): Promise<ActionRespons
     return { success: true, message: "Proposal berhasil disubmit!" };
   } catch (error) {
     console.log("❌ Submit Proposal Error :", error);
+    unstable_rethrow(error);
     return { success: false, message: "Terjadi kesalahan pada server!" };
   }
 }
@@ -230,6 +232,7 @@ export async function updateProposal(id: string, data: ProposalInput): Promise<A
     return { success: true, message: "Proposal berhasil diperbaharui!" };
   } catch (error) {
     console.log("❌ Update Proposal Error :", error);
+    unstable_rethrow(error);
     return { success: false, message: "Terjadi kesalahan pada server!" };
   }
 }
@@ -244,7 +247,7 @@ export async function reviewProposal(id: string, data: ReviewProposalInput): Pro
   const { status: newStatus, catatan } = parsed.data;
 
   try {
-    const { id: dosenId, namaLengkap: dosenName } = await userIsValidAndHasRole("Dosen Capstone Project");
+    const { id: dosenId, namaLengkap: dosenName } = await userIsValidAndHasRole("Dosen Capstone Project", "Kaprodi");
 
     // Validasi 1 : Cek apakah data proposal ditemukan
     const proposal = await prisma.proposal.findUnique({ where: { id }, select: { id: true, status: true } });
@@ -298,6 +301,7 @@ export async function reviewProposal(id: string, data: ReviewProposalInput): Pro
     return { success: true, message: "Proposal berhasil direview!" };
   } catch (error) {
     console.log("❌ Review Proposal Error :", error);
+    unstable_rethrow(error);
     return { success: false, message: "Terjadi kesalahan pada server!" };
   }
 }
@@ -325,6 +329,7 @@ export async function archiveProposal(id: string): Promise<ActionResponse> {
     return { success: true, message: "Proposal berhasil diarsipkan!" };
   } catch (error) {
     console.log("❌ Archive Proposal Error :", error);
+    unstable_rethrow(error);
     return { success: false, message: "Terjadi kesalahan pada server!" };
   }
 }
@@ -359,6 +364,7 @@ export async function unarchiveProposal(id: string): Promise<ActionResponse> {
     return { success: true, message: "Proposal berhasil dikembalikan dari arsip!" };
   } catch (error) {
     console.log("❌ Unarchive Proposal Error :", error);
+    unstable_rethrow(error);
     return { success: false, message: "Terjadi kesalahan pada server!" };
   }
 }
@@ -383,6 +389,7 @@ export async function bulkArchiveProposal(ids: string[]): Promise<ActionResponse
     return { success: true, message: `${updatedProposals.count} proposal berhasil diarsipkan!` };
   } catch (error) {
     console.log("❌ Bulk Archive Proposal Error :", error);
+    unstable_rethrow(error);
     return { success: false, message: "Terjadi kesalahan pada server!" };
   }
 }
@@ -432,6 +439,7 @@ export async function bulkUnarchiveProposal(ids: string[]): Promise<ActionRespon
     return { success: true, message: `${proposals.length} proposal berhasil dikembalikan dari arsip!` };
   } catch (error) {
     console.log("❌ Bulk Unarchive Proposal Error :", error);
+    unstable_rethrow(error);
     return { success: false, message: "Terjadi kesalahan pada server!" };
   }
 }

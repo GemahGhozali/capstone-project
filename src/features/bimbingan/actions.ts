@@ -3,6 +3,7 @@
 import { prisma } from "@/libs/prisma";
 import { formatZodError } from "@/utils/format-zod-error";
 import { ActionResponse } from "@/types";
+import { unstable_rethrow } from "next/navigation";
 import { userIsValidAndHasRole } from "@/libs/dal";
 import { deleteFile, uploadFile } from "@/utils/file";
 import { BimbinganInput, CreateBimbinganSchema, UpdateBimbinganSchema } from "./schemas";
@@ -64,7 +65,8 @@ export async function createBimbingan(data: BimbinganInput): Promise<ActionRespo
 
     return { success: true, message: "Catatan bimbingan berhasil ditambahkan!" };
   } catch (error) {
-    console.error("❌ Create Bimbingan Error :", error);
+    console.log("❌ Create Bimbingan Error :", error);
+    unstable_rethrow(error);
     return { success: false, message: "Terjadi kesalahan pada server!" };
   }
 }
@@ -135,7 +137,8 @@ export async function updateBimbingan(id: string, data: BimbinganInput): Promise
 
     return { success: true, message: "Catatan bimbingan berhasil diperbarui!" };
   } catch (error) {
-    console.error("❌ Update Bimbingan Error :", error);
+    console.log("❌ Update Bimbingan Error :", error);
+    unstable_rethrow(error);
     return { success: false, message: "Terjadi kesalahan pada server!" };
   }
 }
@@ -171,7 +174,8 @@ export async function deleteBimbingan(id: string): Promise<ActionResponse> {
 
     return { success: true, message: "Catatan bimbingan berhasil dihapus!" };
   } catch (error) {
-    console.error("❌ Delete Bimbingan Error :", error);
+    console.log("❌ Delete Bimbingan Error :", error);
+    unstable_rethrow(error);
     return { success: false, message: "Terjadi kesalahan pada server!" };
   }
 }
@@ -201,7 +205,8 @@ export async function verifyBimbingan(id: string, status: "Disetujui" | "Ditolak
 
     return { success: true, message: status === "Disetujui" ? "Bimbingan berhasil disetujui!" : "Bimbingan berhasil ditolak!" };
   } catch (error) {
-    console.error("❌ Review Bimbingan Error :", error);
+    console.log("❌ Review Bimbingan Error :", error);
+    unstable_rethrow(error);
     return { success: false, message: "Terjadi kesalahan pada server!" };
   }
 }
